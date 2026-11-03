@@ -247,7 +247,9 @@ func (el *EventListener) fetchNew(ctx context.Context, c *imapclient.Client, dis
 
 		if err := el.processMessage(ctx, msg, dispatch, log, es, attachments); err != nil {
 			log.Error("failed to process message", zap.Error(err))
-			el.Metrics.EventProcessingFailed(el.GetEventSourceName(), el.GetEventName())
+			if el.Metrics != nil {
+				el.Metrics.EventProcessingFailed(el.GetEventSourceName(), el.GetEventName())
+			}
 			continue
 		}
 		if msg.UID > *lastUIDPtr {
@@ -261,7 +263,9 @@ func (el *EventListener) fetchNew(ctx context.Context, c *imapclient.Client, dis
 // processMessage processes a single IMAP message and dispatches an event
 func (el *EventListener) processMessage(ctx context.Context, msg *imapclient.FetchMessageBuffer, dispatch func([]byte, ...eventsourcecommon.Option) error, log *zap.SugaredLogger, es *v1alpha1.IMAPEventSource, attachments []events.IMAPAttachment) error {
 	defer func(start time.Time) {
-		el.Metrics.EventProcessingDuration(el.GetEventSourceName(), el.GetEventName(), float64(time.Since(start)/time.Millisecond))
+		if el.Metrics != nil {
+			el.Metrics.EventProcessingDuration(el.GetEventSourceName(), el.GetEventName(), float64(time.Since(start)/time.Millisecond))
+		}
 	}(time.Now())
 
 	envelope := msg.Envelope
@@ -400,8 +404,11 @@ func (el *EventListener) fetchAttachments(c *imapclient.Client, msg *imapclient.
 		}
 		var data []byte
 		for _, fmsg := range fetched {
-			if b, ok := fmsg.BodySection[sect]; ok {
+			for _, b := range fmsg.BodySection {
 				data = b
+				break
+			}
+			if len(data) > 0 {
 				break
 			}
 		}
