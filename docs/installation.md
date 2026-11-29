@@ -101,6 +101,20 @@ Use either [`cluster-install`](https://github.com/argoproj/argo-events/tree/stab
       # OR
       - github.com/argoproj/argo-events/manifests/namespace-install
 
+#### OpenShift without `anyuid`
+
+The controller Deployment pins `runAsUser: 9731`. OpenShift's default `restricted-v2` SCC assigns each namespace
+its own UID range and rejects a fixed UID outside it, which is why the steps above grant `anyuid`. If your cluster
+does not allow `anyuid`, add the `openshift` component. It removes the fixed UID and keeps `runAsNonRoot: true`, so
+OpenShift picks a UID from the namespace range.
+
+    resources:
+      - github.com/argoproj/argo-events/manifests/namespace-install
+    components:
+      - github.com/argoproj/argo-events/manifests/components/openshift
+
+With this component, the service accounts do not need the `anyuid` SCC.
+
 ### Using Helm Chart
 
 Make sure you have the helm client installed. To install helm, follow <a href="https://docs.helm.sh/using_helm/">the link.</a>
