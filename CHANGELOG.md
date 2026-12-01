@@ -1,5 +1,142 @@
 # Changelog
 
+## v1.9.12 (2026-12-01)
+
+ * [09aa6ce4](https://github.com/argoproj/argo-events/commit/09aa6ce4282462518a9908592b439f849ec4c9cd) Update manifests to v1.9.12
+ * [fa661cc9](https://github.com/argoproj/argo-events/commit/fa661cc950437f0a62994d5f9aa8db5387f3667c) chore(deps): bump github.com/go-swagger/go-swagger from 0.36.7 to 0.36.8 (#4305)
+ * [b1f02650](https://github.com/argoproj/argo-events/commit/b1f02650ca75b442d14b7795c92d40139ee602c8) chore(deps): bump google.golang.org/api from 0.312.0 to 0.317.0 (#4303)
+ * [c33dbe37](https://github.com/argoproj/argo-events/commit/c33dbe377188e349a86b8063869f22d01c5fcb62) chore(deps): bump golang.org/x/tools from 0.52.1-0.20261106145633-d407941a339a to 0.53.0 (#4302)
+ * [f7d1b156](https://github.com/argoproj/argo-events/commit/f7d1b156e22875c8f067aea1da852a339e5b5c96) chore(deps): bump github.com/tidwall/sjson from 1.2.9 to 1.2.11 (#4306)
+ * [a3ba35e4](https://github.com/argoproj/argo-events/commit/a3ba35e45665fb80619abd63f944507264e5aded) chore(deps): bump github.com/nats-io/nats-server/v2 from 2.15.2 to 2.15.3 (#4308)
+ * [e07cb021](https://github.com/argoproj/argo-events/commit/e07cb0211e321ffb0ecb7ea1d373d560020885a6) chore(deps): bump github.com/eclipse/paho.mqtt.golang from 1.5.1 to 1.5.2 (#4307)
+ * [7535e1fb](https://github.com/argoproj/argo-events/commit/7535e1fb23a9a354287f48e040e300bcde9071a6) chore(deps): bump github.com/grpc-ecosystem/grpc-gateway/v2 from 2.33.0 to 2.34.0 (#4304)
+ * [33b1b31f](https://github.com/argoproj/argo-events/commit/33b1b31f555444dca10cb127a0f9aad679ab412a) chore(deps): bump sigstore/cosign-installer from 4.1.2 to 4.1.4 (#4299)
+ * [bd133b46](https://github.com/argoproj/argo-events/commit/bd133b466c201a1ab281b4e0f6d34076f96fe394) fix: accept case-insensitive webhook bearer schemes (#4242)
+ * [28491ed5](https://github.com/argoproj/argo-events/commit/28491ed54a88b25a076d019f65c5d49b36714aed) fix: stop PrevCronTime looping on the DST fall-back day (#4241)
+ * [cd4e3b59](https://github.com/argoproj/argo-events/commit/cd4e3b5931cfce768fb368337c9c6510b7fe705d) fix: encrypt the JetStream store with the generated key, not the literal $JS_KEY (#4224)
+ * [39316bb5](https://github.com/argoproj/argo-events/commit/39316bb52e92f6daeb89c9f97b92e62f1f429bd3) chore(deps): bump github.com/xdg-go/scram from 1.3.0 to 1.4.0 (#4284)
+ * [2f289d2a](https://github.com/argoproj/argo-events/commit/2f289d2ab5e107cece793522f6cc121a41b523e4) chore(deps): bump cloud.google.com/go/pubsub/v2 from 2.8.0 to 2.8.1 (#4283)
+ * [fdb88d58](https://github.com/argoproj/argo-events/commit/fdb88d589dad0a0b48d0950abb4682349e039688) chore(deps): bump google.golang.org/api from 0.310.0 to 0.312.0 (#4285)
+ * [d41fd5f3](https://github.com/argoproj/argo-events/commit/d41fd5f32ddce0f27e2da461675d9224da4fa035) chore(deps): bump github.com/tidwall/sjson from 1.2.5 to 1.2.9 (#4282)
+ * [8ee99269](https://github.com/argoproj/argo-events/commit/8ee99269f24367ce8bad3c121095cccd82c3ba1d) chore(deps): bump slack-go/slack to v0.35.0 and fix Slack signature test timestamp (#4275)
+ * [dff86465](https://github.com/argoproj/argo-events/commit/dff8646595abd404da93944011198e87cb0614c0) fix(eventsources): enforce webhook payload limit on form posts (#4189)
+ * [59b79462](https://github.com/argoproj/argo-events/commit/59b79462ffe3f3aefd1bf2041986aa4886f7b8ba) fix: skip leader election for single-replica sensors (#4256)
+ * [2092cd60](https://github.com/argoproj/argo-events/commit/2092cd604d2fc95e083c4d4772cd42b56bb67d1e) fix(deps): update Go and crypto security baseline (#4272)
+ * [71881961](https://github.com/argoproj/argo-events/commit/718819619750e0d5e1f1d971d07b0719f831166c) fix(ci): fix the ci issues after using ubutnu 26 runner (#4274)
+ * [b7aa85fd](https://github.com/argoproj/argo-events/commit/b7aa85fd3de42e12dcc93b544adf85468aa06bcd) fix: reject TLS CA certs that contain no valid PEM certificate (#4244)
+ * [29b0cdb2](https://github.com/argoproj/argo-events/commit/29b0cdb29d63421cf2fb754682aaca5d931825b8) chore(deps): bump google.golang.org/api from 0.309.0 to 0.310.0 (#4270)
+ * [be4551e1](https://github.com/argoproj/argo-events/commit/be4551e1f89edd2efceb02ceb2955b5ec6b5de58) chore(deps): bump cloud.google.com/go/iam from 1.15.0 to 1.15.1 (#4267)
+ * [98b4cced](https://github.com/argoproj/argo-events/commit/98b4cced55c21abd288e0807edb92b8ef34adafe) chore(deps): bump go.yaml.in/yaml/v3 from 3.0.5 to 3.0.6 (#4269)
+ * [4b9e5a0e](https://github.com/argoproj/argo-events/commit/4b9e5a0e8a30cca713c8c1c12ae205aab348dffb) chore(deps): bump github.com/go-swagger/go-swagger from 0.36.6 to 0.36.7 (#4268)
+ * [4c5a2aaf](https://github.com/argoproj/argo-events/commit/4c5a2aafc850425fafd4ad10cab9f6847386deda) chore(deps): bump github.com/xdg-go/scram from 1.2.0 to 1.3.0 (#4271)
+ * [915edb2c](https://github.com/argoproj/argo-events/commit/915edb2cd90dee69797d13590e70f40ee787f5ce) chore(deps): bump github.com/itchyny/gojq from 0.12.19 to 0.12.20 (#4265)
+ * [4a6a727f](https://github.com/argoproj/argo-events/commit/4a6a727fed0f0d3496a55c8582f4cb43de21e0c8) chore(deps): bump cloud.google.com/go/iam from 1.14.0 to 1.15.0 (#4245)
+ * [e31959c1](https://github.com/argoproj/argo-events/commit/e31959c15e8fe881f5182523fbfa2ed0b91eabba) chore(deps): bump google.golang.org/grpc from 1.84.0 to 1.85.0 (#4247)
+ * [68a286a3](https://github.com/argoproj/argo-events/commit/68a286a3fa510849c43a91d58506d88136169d05) chore(deps): bump github.com/nats-io/nats.go from 1.54.0 to 1.55.0 (#4253)
+ * [a7495bb0](https://github.com/argoproj/argo-events/commit/a7495bb02291bb9f972e7f32131124c0f7604cab) chore(deps): bump github.com/grpc-ecosystem/grpc-gateway/v2 from 2.32.0 to 2.33.0 (#4254)
+ * [0a54cd13](https://github.com/argoproj/argo-events/commit/0a54cd132d8c9605d27d93635338406db844b178) chore(deps): bump cloud.google.com/go/pubsub/v2 from 2.7.0 to 2.8.0 (#4252)
+ * [379eb566](https://github.com/argoproj/argo-events/commit/379eb5664d3147b27d7669fd425bc8819ed44d54) chore(deps): bump github.com/slack-go/slack from 0.30.1 to 0.31.0 (#4246)
+ * [251ec0cd](https://github.com/argoproj/argo-events/commit/251ec0cdff582f404657d7b54dfa420a36fdf939) chore(deps): bump github.com/nats-io/nats-server/v2 from 2.15.1 to 2.15.2 (#4248)
+ * [d5fc85ad](https://github.com/argoproj/argo-events/commit/d5fc85ad71896eb9da1cd519c9ddaf0cd8444de0) chore(deps): bump github.com/gobwas/glob from 1.0.0 to 1.1.0 (#4251)
+ * [39117f11](https://github.com/argoproj/argo-events/commit/39117f11af0b7dfa8082be52fdb8a5e1f6be9485) chore(deps): bump google.golang.org/api from 0.306.0 to 0.309.0 (#4249)
+ * [95b8f116](https://github.com/argoproj/argo-events/commit/95b8f116d4c70f83b9651b72dcef52dcd8de005c) chore(deps): bump github.com/pkg/sftp from 1.13.11 to 1.13.12 (#4250)
+ * [0fa3d16e](https://github.com/argoproj/argo-events/commit/0fa3d16e8f87c85da3f02a2f463edb9a3f7a47b4) chore(deps): bump google.golang.org/api from 0.303.0 to 0.306.0 (#4236)
+ * [9c5041b2](https://github.com/argoproj/argo-events/commit/9c5041b2ff7e200ab097c5baca14d0b32b1255ea) chore(deps): bump github.com/Azure/azure-sdk-for-go/sdk/azidentity from 1.14.1 to 1.15.0 (#4239)
+ * [54d8fe39](https://github.com/argoproj/argo-events/commit/54d8fe396e4326b9081c58977de2a0641fae4449) chore(deps): bump github.com/grpc-ecosystem/grpc-gateway/v2 from 2.31.0 to 2.32.0 (#4238)
+ * [16a5e0d5](https://github.com/argoproj/argo-events/commit/16a5e0d5249f9a0f74eb0b7e4cab384baeab533a) chore(deps): bump github.com/rabbitmq/amqp091-go from 1.15.0 to 1.16.0 (#4237)
+ * [ff5c983c](https://github.com/argoproj/argo-events/commit/ff5c983c057366ed54102389c0909e0891bc5a27) chore(deps): bump golang.org/x/tools from 0.51.0 to 0.52.0 (#4231)
+ * [ebb9a542](https://github.com/argoproj/argo-events/commit/ebb9a542ee3c44d461617cf3f41ceb8f7e3ddfaf) chore(deps): bump google.golang.org/api from 0.300.0 to 0.303.0 (#4226)
+ * [05bf0cc6](https://github.com/argoproj/argo-events/commit/05bf0cc6101d68cf795d47693b8e819fa24b30e5) chore(deps): bump github.com/prometheus/client_golang from 1.24.1 to 1.25.0 (#4225)
+ * [9c9a73a9](https://github.com/argoproj/argo-events/commit/9c9a73a9fdc6b16f23669c22a9eb6cd4ed6061ef) chore(deps): bump github.com/nats-io/nats-server/v2 from 2.15.0 to 2.15.1 (#4232)
+ * [2d334dec](https://github.com/argoproj/argo-events/commit/2d334dec6782b5905651e8ad7a871df2a30957db) chore(deps): bump github.com/Azure/azure-sdk-for-go/sdk/messaging/azservicebus from 1.10.0 to 1.11.0 (#4228)
+ * [01273357](https://github.com/argoproj/argo-events/commit/01273357c440cdf2cdee4d3ba9dae3faff89f52f) chore(deps): bump golang.org/x/crypto from 0.57.0 to 0.58.0 (#4230)
+ * [1f6b5d93](https://github.com/argoproj/argo-events/commit/1f6b5d93bd10a197fb31796662d0c748ed0ceee8) chore(deps): bump github.com/minio/minio-go/v7 from 7.3.0 to 7.4.1 (#4227)
+ * [9dbe5801](https://github.com/argoproj/argo-events/commit/9dbe5801afc20e51bacd417acc4f5bc48a89c13d) chore(deps): bump golang.org/x/tools from 0.50.0 to 0.51.0 (#4219)
+ * [53cf503e](https://github.com/argoproj/argo-events/commit/53cf503e8fcd8d81eeea723e27b24063bdc2a1b9) chore(deps): bump google.golang.org/api from 0.299.0 to 0.300.0 (#4220)
+ * [4c710b77](https://github.com/argoproj/argo-events/commit/4c710b77f4aba2a4e54e13c0809c0bfe3d946276) chore(deps): bump github.com/go-git/go-git/v5 from 5.19.2 to 5.19.3 (#4218)
+ * [3e73cc70](https://github.com/argoproj/argo-events/commit/3e73cc700ec7ae91c606097814a67d00dc2bbfdb) chore(deps): bump github.com/slack-go/slack from 0.29.0 to 0.30.1 (#4217)
+ * [b2cf3b3d](https://github.com/argoproj/argo-events/commit/b2cf3b3d6bc93398a44ab13a9e6c1e6ba331da07) chore(deps): bump github.com/tidwall/gjson from 1.19.0 to 1.20.0 (#4216)
+ * [72cef039](https://github.com/argoproj/argo-events/commit/72cef039230600a60f8e963de2818f147b54d6a8) chore(deps): bump cloud.google.com/go/compute/metadata from 0.9.1 to 0.10.0 (#4211)
+ * [e3bdc274](https://github.com/argoproj/argo-events/commit/e3bdc2743c6bb6ff22faf9b84feaa488a295f77c) chore(deps): bump github.com/grpc-ecosystem/grpc-gateway/v2 from 2.30.0 to 2.31.0 (#4212)
+ * [ec8772b9](https://github.com/argoproj/argo-events/commit/ec8772b9fbda5df185c5346f7858cb939949fad1) chore(deps): bump cloud.google.com/go/iam from 1.13.0 to 1.14.0 (#4209)
+ * [0b824977](https://github.com/argoproj/argo-events/commit/0b8249774e6072a61997202aa1a56922a1216efc) chore(deps): bump github.com/nats-io/nats.go from 1.53.1 to 1.54.0 (#4194)
+ * [740dea2a](https://github.com/argoproj/argo-events/commit/740dea2a71ae8b2db4ba84c732021e25c63dc3d6) chore(deps): bump google.golang.org/api from 0.298.0 to 0.299.0 (#4197)
+ * [016d7427](https://github.com/argoproj/argo-events/commit/016d742732b8452d3581fa6139096c03e44aad2b) chore(deps): bump cloud.google.com/go/compute/metadata from 0.9.0 to 0.9.1 (#4198)
+ * [d4fc87c9](https://github.com/argoproj/argo-events/commit/d4fc87c96472e6849433bd14a634f6c8259e1ad3) chore(deps): bump github.com/nats-io/nats-server/v2 from 2.14.7 to 2.15.0 (#4196)
+ * [cd130d62](https://github.com/argoproj/argo-events/commit/cd130d62b4d013f0065ed9f8dca59f4b390f76a6) chore(deps): bump github.com/go-openapi/inflect from 1.0.0 to 1.0.1 (#4192)
+ * [68e63e7f](https://github.com/argoproj/argo-events/commit/68e63e7f0e68e7beb65b33c13d0a3c9718085118) chore(deps): bump github.com/emitter-io/go/v2 from 2.0.9 to 2.1.0 (#4193)
+ * [4c0bf5d8](https://github.com/argoproj/argo-events/commit/4c0bf5d82faf01245cd68c9feaad371bb13bed99) chore(deps): bump google.golang.org/grpc from 1.83.2 to 1.84.0 (#4191)
+ * [5d618a65](https://github.com/argoproj/argo-events/commit/5d618a65c71d34aa87be136bd3cbfa0aa8078767) fix(eventsources): ack/nack AMQP messages when consume.autoAck is false (#4179)
+ * [5724fc9b](https://github.com/argoproj/argo-events/commit/5724fc9b56e306499eac79051d809d2da3acfcb2) fix(sensors): treat an exactly elapsed interval as loggable in the log trigger (#4174)
+ * [b1a6ba76](https://github.com/argoproj/argo-events/commit/b1a6ba76e86d753f0c6a906e7228276638145635) chore(deps): bump github.com/go-swagger/go-swagger from 0.36.5 to 0.36.6 (#4188)
+ * [fd43a47c](https://github.com/argoproj/argo-events/commit/fd43a47c6ab702930e8502bf3b033a011af34245) chore(deps): bump github.com/nats-io/nats-server/v2 from 2.14.6 to 2.14.7 (#4187)
+ * [8329b073](https://github.com/argoproj/argo-events/commit/8329b073155eb38b3449967bfe715f199eb2a230) chore(deps): bump google.golang.org/api from 0.297.0 to 0.298.0 (#4185)
+ * [43e5c139](https://github.com/argoproj/argo-events/commit/43e5c139939e8479bd2cab747ec7c266a5d999b0) chore(deps): bump github.com/rabbitmq/amqp091-go from 1.14.0 to 1.15.0 (#4186)
+ * [47338bdd](https://github.com/argoproj/argo-events/commit/47338bdd9ae5504003c5b58152df494a0adde2f4) chore(deps): bump golang.org/x/tools from 0.49.0 to 0.50.0 (#4181)
+ * [df88d402](https://github.com/argoproj/argo-events/commit/df88d40204947c874032420c014f832607a55078) chore(deps): bump cloud.google.com/go/pubsub/v2 from 2.6.1 to 2.7.0 (#4171)
+ * [895f4720](https://github.com/argoproj/argo-events/commit/895f47206bce458890da17f2fba0bf74ea3e99a7) chore(deps): bump github.com/nats-io/nats-server/v2 from 2.11.15 to 2.14.6 (#4169)
+ * [9452687f](https://github.com/argoproj/argo-events/commit/9452687f8a91d8c72af1f2ca8864bd05a1d9c26d) chore(deps): bump github.com/Azure/azure-sdk-for-go/sdk/azidentity from 1.13.1 to 1.14.1 (#4170)
+ * [63aebdb2](https://github.com/argoproj/argo-events/commit/63aebdb201571434baca59c1b009210c8972fccf) chore(deps): bump google.golang.org/api from 0.293.0 to 0.297.0 (#4168)
+ * [254f443a](https://github.com/argoproj/argo-events/commit/254f443ac0bc733cfc4c6bff14db6a96029fde0a) chore(deps): bump github.com/gobwas/glob from 0.2.4-0.20181002190808-e7a84e9525fe to 1.0.0 (#4167)
+ * [ae34cf07](https://github.com/argoproj/argo-events/commit/ae34cf07eba0e253dbc1d7f0717cf429cf6e7a64) fix(eventbus): close NATS connection when trigger connection init fails (#4158)
+ * [b4ec58ec](https://github.com/argoproj/argo-events/commit/b4ec58ecbb0cfb46c555f0c423798267c7417f3e) Bump embedded JetStream encryption key to 32 bytes for FIPS compatibility (#4111)
+ * [4e4b72ef](https://github.com/argoproj/argo-events/commit/4e4b72eff2e32b49a8d1ec25ac6acb3746598b77) chore(deps): bump google.golang.org/grpc from 1.83.1 to 1.83.2 (#4163)
+ * [54d02019](https://github.com/argoproj/argo-events/commit/54d02019a791b825e44db644284d528413134c1e) chore(deps): bump github.com/go-swagger/go-swagger from 0.36.4 to 0.36.5 (#4160)
+ * [901ca40a](https://github.com/argoproj/argo-events/commit/901ca40aa0f500f4bf4266186289c785fcd99dab) chore(deps): bump github.com/go-swagger/go-swagger from 0.36.2 to 0.36.4 (#4153)
+ * [c5e006f2](https://github.com/argoproj/argo-events/commit/c5e006f2bf3e9555c3883b5cac537ddb336861fe) chore(deps): bump golang.org/x/tools from 0.48.0 to 0.49.0 (#4154)
+ * [e303f738](https://github.com/argoproj/argo-events/commit/e303f7380b57f9d175118decb3c367db6cb64ef5) chore(deps): bump github.com/slack-go/slack from 0.27.0 to 0.29.0 (#4152)
+ * [224d7cd9](https://github.com/argoproj/argo-events/commit/224d7cd9676bfb539996d93437ba00973a0fbb08) chore(deps): bump google.golang.org/grpc from 1.83.0 to 1.83.1 (#4151)
+ * [52152cf2](https://github.com/argoproj/argo-events/commit/52152cf2b33dd40c3256a4d058f7d20e1d6d33ec) chore(deps): bump github.com/minio/minio-go/v7 from 7.2.1 to 7.3.0 (#4155)
+ * [c8407828](https://github.com/argoproj/argo-events/commit/c8407828b0e0482abb8b1a870f08f445d5f769d6) chore(deps): bump github.com/rabbitmq/amqp091-go from 1.13.0 to 1.14.0 (#4150)
+ * [4e871522](https://github.com/argoproj/argo-events/commit/4e87152285c0d6fc48f869afa47eb7130075f2cc) fix: return from ConsumeClaim when the Kafka batch channel closes (#4148)
+ * [34e9a964](https://github.com/argoproj/argo-events/commit/34e9a9644e91dcc09642c0928b7c92b23bfc9d3f) fix: make JetStream TLS optional when unset (#4114)
+ * [dcd2aaad](https://github.com/argoproj/argo-events/commit/dcd2aaadaa5a1474827702547ea46be295279ce8) chore(deps): bump github.com/nats-io/nats.go from 1.52.0 to 1.53.1 (#4146)
+ * [5a38b4df](https://github.com/argoproj/argo-events/commit/5a38b4dfaf1a23dab020ce7df49af921a83e3ca5) chore(deps): bump google.golang.org/protobuf from 1.36.11 to 1.36.12 (#4144)
+ * [47c8632d](https://github.com/argoproj/argo-events/commit/47c8632d2399e459882c151d91c988ac1527d438) chore(deps): bump google.golang.org/api from 0.292.0 to 0.293.0 (#4145)
+ * [a9060363](https://github.com/argoproj/argo-events/commit/a906036323749e06f26f75ced66ac87c51200bc6) chore(deps): bump cloud.google.com/go/iam from 1.12.0 to 1.13.0 (#4142)
+ * [603f0991](https://github.com/argoproj/argo-events/commit/603f099171a8bf922b8cf175489b32cade3c1bfc) chore(deps): bump github.com/go-swagger/go-swagger from 0.36.1 to 0.36.2 (#4141)
+ * [27a7d6f4](https://github.com/argoproj/argo-events/commit/27a7d6f41eb1128138f99866c06f2e81d5b0f0fb) chore(deps): bump golang.org/x/crypto from 0.54.0 to 0.55.0 (#4143)
+ * [2271567c](https://github.com/argoproj/argo-events/commit/2271567c708a3eff717d95ff8107a93946071f73) chore(deps): bump github.com/grpc-ecosystem/grpc-gateway/v2 from 2.29.0 to 2.30.0 (#4139)
+ * [3272073b](https://github.com/argoproj/argo-events/commit/3272073bea1f27737bf36540f22c8ac314139784) chore(deps): bump google.golang.org/api from 0.291.0 to 0.292.0 (#4138)
+ * [922b099a](https://github.com/argoproj/argo-events/commit/922b099a0f7a0d08bd37418fef3dc920f27618e2) chore(deps): bump github.com/go-swagger/go-swagger from 0.35.3 to 0.36.1 (#4136)
+ * [c54b5466](https://github.com/argoproj/argo-events/commit/c54b54666f13e9e81482d13ce06d24426c645d99) fix: skip leader election for single-replica recreate-strategy event sources (#4121)
+ * [3e62078c](https://github.com/argoproj/argo-events/commit/3e62078c29ee06e8557e0a2a7eb24213e4bce315) fix: upgrade NATS JetStream from 2.10.29 to 2.14.4 (#4134)
+ * [9060d91c](https://github.com/argoproj/argo-events/commit/9060d91c681fdfb770ea0b2b24027f9208f062ee) chore(deps): bump github.com/go-git/go-git/v5 from 5.19.1 to 5.19.2 (#4133)
+ * [9e8b9627](https://github.com/argoproj/argo-events/commit/9e8b9627ad070b2562b3fbb601350974a2f8468e) chore(deps): bump google.golang.org/api from 0.290.0 to 0.291.0 (#4132)
+ * [f6b81072](https://github.com/argoproj/argo-events/commit/f6b81072a5b8ff568b74d38baf255a3a2fe2f4a7) chore(deps): bump actions/stale from 10 to 11 (#4131)
+ * [286defd7](https://github.com/argoproj/argo-events/commit/286defd7e2d686058c125f70e94b4b5faa3281b0) chore(deps): bump go.yaml.in/yaml/v3 from 3.0.4 to 3.0.5 (#4130)
+ * [06cf3416](https://github.com/argoproj/argo-events/commit/06cf3416c4d8263d36e1474495504d7c45be2bf4) chore(deps): bump google.golang.org/api from 0.289.0 to 0.290.0 (#4124)
+ * [cc1d9e58](https://github.com/argoproj/argo-events/commit/cc1d9e58334f21c67189175a9585a9d557ac0fdb) chore(deps): bump github.com/go-openapi/inflect from 0.21.6 to 1.0.0 (#4128)
+ * [5da81ad0](https://github.com/argoproj/argo-events/commit/5da81ad05ada3d8e8e787b0a6624d670370a3fde) chore(deps): bump github.com/rabbitmq/amqp091-go from 1.11.0 to 1.13.0 (#4126)
+ * [307f9125](https://github.com/argoproj/argo-events/commit/307f912521a8c2764b5a6259d3c871cf9825f3f0) chore(deps): bump github.com/go-swagger/go-swagger from 0.35.0 to 0.35.3 (#4127)
+ * [6bec49bc](https://github.com/argoproj/argo-events/commit/6bec49bc88a811fdeb365b8f1f564825ecb11a92) chore(deps): bump github.com/prometheus/client_golang from 1.23.2 to 1.24.1 (#4123)
+ * [5ef20c5e](https://github.com/argoproj/argo-events/commit/5ef20c5eacab5b6808771b40e66a30f685dcdbc9) chore(deps): bump google.golang.org/api from 0.288.0 to 0.289.0 (#4120)
+ * [367b350d](https://github.com/argoproj/argo-events/commit/367b350dc9f35dc1debbbb08dfa45c9ef1d55e21) chore(deps): bump google.golang.org/grpc from 1.82.0 to 1.82.1 (#4119)
+ * [6ac006ad](https://github.com/argoproj/argo-events/commit/6ac006ad73fc32dac1d63c01eb84a636f402baeb) chore(deps): bump github.com/pkg/sftp from 1.13.10 to 1.13.11 (#4117)
+ * [d7d5938a](https://github.com/argoproj/argo-events/commit/d7d5938a73775b436c6e61eb660f78d009ad6d9b) chore(deps): bump cloud.google.com/go/iam from 1.11.0 to 1.12.0 (#4116)
+ * [ff68094a](https://github.com/argoproj/argo-events/commit/ff68094a1ad9a52198f039c718eeb05d856e4006) chore(deps): bump actions/setup-go from 6 to 7 (#4115)
+
+### Contributors
+
+ * Aaron Mark
+ * Ahmed Laban
+ * Arunesh Dwivedi
+ * Derek Wang
+ * Gabriel Harnagea
+ * Helena Brewster
+ * Immanuel Tikhonov
+ * Michael Crenshaw
+ * Michael Walsh
+ * Nijat Najafov
+ * PeterOng
+ * Pujitha Paladugu
+ * Surya Vallabhaneni
+ * Thomas Timmers
+ * Wu Shuwen
+ * Youssef Omar Bouden
+ * dependabot[bot]
+ * sarankumar
+
 ## v1.9.11 (2026-07-13)
 
  * [d13fde07](https://github.com/argoproj/argo-events/commit/d13fde07d944c081c25574305911908c80faa98e) Update manifests to v1.9.11
