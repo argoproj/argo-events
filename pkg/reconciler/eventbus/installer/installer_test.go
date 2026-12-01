@@ -23,6 +23,9 @@ const (
 )
 
 var (
+	// testJetStreamPrevKeyVersion is the first NATS release with prev_key support.
+	testJetStreamPrevKeyVersion = "2.10.29"
+
 	fakeConfig = &reconciler.GlobalConfig{
 		EventBus: &reconciler.EventBusConfig{
 			NATS: &reconciler.StanConfig{
@@ -38,6 +41,12 @@ var (
 				Versions: []reconciler.JetStreamVersion{
 					{
 						Version:              "2.7.3",
+						NatsImage:            testJetStreamImage,
+						ConfigReloaderImage:  testJSReloaderImage,
+						MetricsExporterImage: testJetStreamExporterImage,
+					},
+					{
+						Version:              testJetStreamPrevKeyVersion,
 						NatsImage:            testJetStreamImage,
 						ConfigReloaderImage:  testJSReloaderImage,
 						MetricsExporterImage: testJetStreamExporterImage,
@@ -194,5 +203,9 @@ func TestInstall(t *testing.T) {
 		assert.NotNil(t, testObj.Status.Config.JetStream)
 		assert.NotEmpty(t, testObj.Status.Config.JetStream.URL)
 		assert.NotNil(t, testObj.Status.Config.JetStream.AccessSecret)
+		// Native/managed JetStream always serves TLS with a self-signed cert;
+		// BusConfig must advertise insecureSkipVerify so clients keep using TLS.
+		assert.NotNil(t, testObj.Status.Config.JetStream.TLS)
+		assert.True(t, testObj.Status.Config.JetStream.TLS.InsecureSkipVerify)
 	})
 }
