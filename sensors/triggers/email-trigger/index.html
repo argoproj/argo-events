@@ -1303,7 +1303,7 @@
   
     <li class="md-nav__item">
       <a href="../../../eventsources/calendar-catch-up/" class="md-nav__link">
-        Calender EventSource Catch Up
+        Calendar EventSource Catch Up
       </a>
     </li>
   
@@ -2122,7 +2122,7 @@
 </li>
 </ol>
 <h2 id="email-trigger_1">Email Trigger<a class="headerlink" href="#email-trigger_1" title="Permanent link">&para;</a></h2>
-<p>Lets say we want to send an email to a dynamic recepient using a custom email body template.</p>
+<p>Lets say we want to send an email to a dynamic recipient using a custom email body template.</p>
 <p>The custom email body template we are going to use is the following:</p>
 <div class="highlight"><pre><span></span><code>Hi &lt;name&gt;,
   Hello There
@@ -2138,7 +2138,7 @@ Obi
 </code></pre></div>
 
 <p><strong>Note</strong>: Please update <code>email.port</code>, <code>email.host</code> and <code>email.username</code> to that of your SMTP server.
-If your SMTP server doesnot require authentication, the <code>email.username</code> and <code>email.smtpPassword</code> should be ommitted.</p>
+If your SMTP server doesnot require authentication, the <code>email.username</code> and <code>email.smtpPassword</code> should be omitted.</p>
 </li>
 <li>
 <p>Send a http request to the event-source-pod to fire the Email trigger.</p>
@@ -2189,7 +2189,7 @@ email:
 </code></pre></div>
 
 <ul>
-<li><code>email.to.index</code> can be used to overwite an email address already specified in the trigger at the provided index. (where index is an integer)</li>
+<li><code>email.to.index</code> can be used to overwrite an email address already specified in the trigger at the provided index. (where index is an integer)</li>
 <li><code>email.to.-1</code> can be used to append a new email address to the addresses to which an email will be sent.</li>
 <li><code>email.from</code> can be used to specify the from address of the email sent.</li>
 <li><code>email.body</code> can be used to specify the body of the email which will be sent.</li>
