@@ -36,6 +36,11 @@ Otherwise, we typically patch the release as needed.
 This is a short guide for maintainers. Patches are cut from the newest
 `release-X.Y` branch.
 
+The scripts live on `master`, but the cherry-pick script switches your working
+tree to a branch cut from `release-X.Y`. Make sure the scripts exist on that
+branch first. If they don't, cherry-pick the commit that adds or updates
+`hack/release/` onto `release-X.Y`.
+
 1. List candidates from `master` and review both sides. The filter is
    deliberately broad: it picks `fix` commits and dependency bumps and skips
    anything touching the API types files. Check it by hand, especially for
@@ -55,14 +60,14 @@ This is a short guide for maintainers. Patches are cut from the newest
    hack/release/cherry-pick-backport.sh
    ```
 
-3. Merge the branch into `release-X.Y` with a merge commit, not a squash. Each
-   pick keeps a `(cherry picked from commit ...)` trailer pointing at the
-   original commit.
+3. Merge the branch into `release-X.Y` with a merge commit, not a squash, and
+   push `release-X.Y`. Each pick keeps a `(cherry picked from commit ...)`
+   trailer pointing at the original commit.
 4. On `release-X.Y`, run `VERSION=vX.Y.Z make prepare-release`, review the diff,
    and commit it as `Update manifests to vX.Y.Z`. Codegen needs
-   `$(go env GOPATH)/bin` on your `PATH`.
-5. Wait for CI to pass, then push an annotated tag. The `release` workflow
-   builds and publishes the release.
+   `$(go env GOPATH)/bin` on your `PATH`. Push `release-X.Y`.
+5. Wait for CI to pass on that commit, then push an annotated tag. The
+   `release` workflow builds and publishes the release.
 
    ```sh
    git tag -a vX.Y.Z -m vX.Y.Z

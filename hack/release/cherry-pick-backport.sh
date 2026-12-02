@@ -164,7 +164,8 @@ fi
 
 total="$(grep -c . "$include_file" || true)"
 n=0
-while read -r sha subject; do
+# "|| [[ -n $sha ]]" keeps a final line that has no trailing newline.
+while read -r sha subject || [[ -n "$sha" ]]; do
   [[ -z "$sha" || "$sha" == \#* ]] && continue
   n=$((n + 1))
   if ! full="$(git rev-parse --verify "${sha}^{commit}" 2>/dev/null)"; then

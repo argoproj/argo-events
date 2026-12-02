@@ -54,16 +54,21 @@ is_included() {
 }
 
 touches_api_types() {
+  # Read the whole list. With grep -q, an early match can close the pipe, and
+  # pipefail would then report failure for a commit that does touch the types.
   git diff-tree --no-commit-id --name-only -r "$1" |
-    grep -q '^pkg/apis/events/v1alpha1/[^/]*_types\.go$'
+    grep '^pkg/apis/events/v1alpha1/[^/]*_types\.go$' >/dev/null
 }
 
 git log --cherry-pick --right-only --reverse --no-merges \
   --format='%H%x09%s' "${base}...${head}" |
   while IFS=$'\t' read -r sha subject; do
     if is_included "$subject" && ! touches_api_types "$sha"; then
-      [[ "$side" == include ]] && printf '%s %s\n' "$sha" "$subject"
+      commit_side=include
     else
-      [[ "$side" == exclude ]] && printf '%s %s\n' "$sha" "$subject"
+      commit_side=exclude
+    fi
+    if [[ "$commit_side" == "$side" ]]; then
+      printf '%s %s\n' "$sha" "$subject"
     fi
   done
