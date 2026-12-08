@@ -922,11 +922,23 @@
         "imagePullPolicy": {
           "type": "string"
         },
+        "livenessProbe": {
+          "description": "LivenessProbe of the main container. Exec probes are ignored and host fields are cleared.",
+          "$ref": "#/definitions/io.k8s.api.core.v1.Probe"
+        },
+        "readinessProbe": {
+          "description": "ReadinessProbe of the main container. Exec probes are ignored and host fields are cleared.",
+          "$ref": "#/definitions/io.k8s.api.core.v1.Probe"
+        },
         "resources": {
           "$ref": "#/definitions/io.k8s.api.core.v1.ResourceRequirements"
         },
         "securityContext": {
           "$ref": "#/definitions/io.k8s.api.core.v1.SecurityContext"
+        },
+        "startupProbe": {
+          "description": "StartupProbe of the main container. Exec probes are ignored and host fields are cleared.",
+          "$ref": "#/definitions/io.k8s.api.core.v1.Probe"
         },
         "volumeMounts": {
           "type": "array",

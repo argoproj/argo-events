@@ -77,6 +77,15 @@ type Container struct {
 	Env []corev1.EnvVar `json:"env,omitempty" protobuf:"bytes,5,rep,name=env"`
 	// +optional
 	EnvFrom []corev1.EnvFromSource `json:"envFrom,omitempty" protobuf:"bytes,6,rep,name=envFrom"`
+	// LivenessProbe of the main container. Exec probes are ignored and host fields are cleared.
+	// +optional
+	LivenessProbe *corev1.Probe `json:"livenessProbe,omitempty" protobuf:"bytes,7,opt,name=livenessProbe"`
+	// ReadinessProbe of the main container. Exec probes are ignored and host fields are cleared.
+	// +optional
+	ReadinessProbe *corev1.Probe `json:"readinessProbe,omitempty" protobuf:"bytes,8,opt,name=readinessProbe"`
+	// StartupProbe of the main container. Exec probes are ignored and host fields are cleared.
+	// +optional
+	StartupProbe *corev1.Probe `json:"startupProbe,omitempty" protobuf:"bytes,9,opt,name=startupProbe"`
 }
 
 // ApplyToContainer updates the Container with the values from the customized container
@@ -100,4 +109,27 @@ func (c *Container) ApplyToContainer(cc *corev1.Container) {
 	if len(c.VolumeMounts) > 0 {
 		cc.VolumeMounts = append(cc.VolumeMounts, c.VolumeMounts...)
 	}
+	if p := podLocalProbe(c.LivenessProbe); p != nil {
+		cc.LivenessProbe = p
+	}
+	if p := podLocalProbe(c.ReadinessProbe); p != nil {
+		cc.ReadinessProbe = p
+	}
+	if p := podLocalProbe(c.StartupProbe); p != nil {
+		cc.StartupProbe = p
+	}
+}
+
+func podLocalProbe(p *corev1.Probe) *corev1.Probe {
+	if p == nil || p.Exec != nil {
+		return nil
+	}
+	out := p.DeepCopy()
+	if out.HTTPGet != nil {
+		out.HTTPGet.Host = ""
+	}
+	if out.TCPSocket != nil {
+		out.TCPSocket.Host = ""
+	}
+	return out
 }
