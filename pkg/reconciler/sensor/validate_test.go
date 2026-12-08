@@ -26,6 +26,7 @@ import (
 	"github.com/ghodss/yaml"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	corev1 "k8s.io/api/core/v1"
 )
 
 func TestValidateSensor(t *testing.T) {
@@ -648,5 +649,31 @@ func TestValidTriggers(t *testing.T) {
 		err := validateTriggers(triggers)
 		assert.NotNil(t, err)
 		assert.Equal(t, true, strings.Contains(err.Error(), "invalid timezone"))
+	})
+}
+
+func TestValidateCustomTrigger(t *testing.T) {
+	newCustomTrigger := func() *v1alpha1.CustomTrigger {
+		return &v1alpha1.CustomTrigger{
+			ServerURL: "trigger-server.argo-events.svc:9000",
+			Spec:      map[string]string{"key": "value"},
+		}
+	}
+	secretKey := func(name, key string) *corev1.SecretKeySelector {
+		return &corev1.SecretKeySelector{LocalObjectReference: corev1.LocalObjectReference{Name: name}, Key: key}
+	}
+
+	t.Run("valid auth token", func(t *testing.T) {
+		trigger := newCustomTrigger()
+		trigger.AuthToken = secretKey("trigger-secret", "token")
+		assert.NoError(t, validateCustomTrigger(trigger))
+	})
+
+	t.Run("auth token without name or key", func(t *testing.T) {
+		for _, authToken := range []*corev1.SecretKeySelector{secretKey("", "token"), secretKey("trigger-secret", ""), {}} {
+			trigger := newCustomTrigger()
+			trigger.AuthToken = authToken
+			assert.ErrorContains(t, validateCustomTrigger(trigger), "auth token key and name must be specified")
+		}
 	})
 }

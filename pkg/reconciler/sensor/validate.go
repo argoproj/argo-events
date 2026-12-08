@@ -429,9 +429,9 @@ func validateCustomTrigger(trigger *v1alpha1.CustomTrigger) error {
 	if trigger.Spec == nil {
 		return fmt.Errorf("trigger body can't be empty")
 	}
-	if trigger.Secure {
-		if trigger.CertSecret == nil {
-			return fmt.Errorf("certSecret can't be nil when the trigger server connection is secure")
+	if trigger.AuthToken != nil {
+		if trigger.AuthToken.Name == "" || trigger.AuthToken.Key == "" {
+			return fmt.Errorf("auth token key and name must be specified")
 		}
 	}
 	if trigger.Parameters != nil {
