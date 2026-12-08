@@ -4904,10 +4904,13 @@ Kubernetes core/v1.SecretKeySelector </a> </em>
 
 <td>
 
+<em>(Optional)</em>
 <p>
 
 CertSecret refers to the secret that contains cert for secure connection
-between sensor and custom trigger gRPC server.
+between sensor and custom trigger gRPC server. When Secure is true and
+CertSecret is not set, the server certificate is verified against the
+system’s public CA pool.
 </p>
 
 </td>
@@ -4993,6 +4996,51 @@ trigger trigger object.
 
 Payload is the list of key-value extracted from an event payload to
 construct the request payload.
+</p>
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+<code>authToken</code></br> <em>
+<a href="https://v1-18.docs.kubernetes.io/docs/reference/generated/kubernetes-api/v1.18/#secretkeyselector-v1-core">
+Kubernetes core/v1.SecretKeySelector </a> </em>
+</td>
+
+<td>
+
+<em>(Optional)</em>
+<p>
+
+AuthToken refers to the secret that contains the auth token to
+authenticate with the custom trigger gRPC server. The token is sent on
+every request as gRPC metadata in the header named by AuthHeader, in the
+form <code>Bearer TOKEN</code>.
+</p>
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+<code>authHeader</code></br> <em> string </em>
+</td>
+
+<td>
+
+<em>(Optional)</em>
+<p>
+
+AuthHeader is the name of the gRPC metadata header used to send the
+AuthToken. It defaults to “authorization” when not set. It is only used
+when AuthToken is set.
 </p>
 
 </td>

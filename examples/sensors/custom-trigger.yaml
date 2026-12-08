@@ -13,6 +13,25 @@ spec:
         custom:
           # the url of the trigger server.
           serverURL: tekton-trigger.argo-events.svc:9000
+          # The trigger server in this example serves plaintext gRPC. To use TLS and token auth,
+          # uncomment the fields below and create the referenced secret.
+          #
+          # secure (optional) connects to the trigger server over TLS.
+          # secure: true
+          # certSecret (optional) references a secret key holding the CA certificate that signed the
+          # trigger server's certificate. Without it, the server's certificate must be signed by a public CA.
+          # certSecret:
+          #   name: custom-trigger-secret
+          #   key: ca.crt
+          # authToken (optional) references a secret key holding a token used to authenticate
+          # with the trigger server. It is sent on every request as gRPC metadata in the
+          # form "Bearer <token>". Enable `secure` to protect the token in transit.
+          # authToken:
+          #   name: custom-trigger-secret
+          #   key: token
+          # authHeader (optional) is the gRPC metadata header used to send the authToken.
+          # It defaults to "authorization" when not set.
+          # authHeader: authorization
           # spec is map of string->string and it is sent over to trigger server.
           # the spec can be anything you want as per your use-case, just make sure the trigger server understands the spec map.
           spec:
@@ -28,6 +47,7 @@ spec:
               dest: metadata.namespace
       # These parameters are applied on entire template body.
       # So that you can parameterize anything under `custom` key such as `serverURL`, `spec` etc.
+      # When `authToken` is set, the connection and auth fields can't be parameterized.
       parameters:
         - src:
             dependencyName: test-dep
