@@ -63,7 +63,7 @@ require (
 	github.com/minio/minio-go/v7 v7.4.1
 	github.com/mitchellh/hashstructure/v2 v2.0.2
 	github.com/mitchellh/mapstructure v1.5.0
-	github.com/nats-io/graft v0.0.0-20220215174245-93d18541496f
+	github.com/nats-io/graft v0.0.0-20260325174230-f9e6710ae36e
 	github.com/nats-io/nats-server/v2 v2.15.3
 	github.com/nats-io/nats.go v1.55.0
 	github.com/nats-io/stan.go v0.10.4
