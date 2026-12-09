@@ -2040,6 +2040,13 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#backporting-fixes" class="md-nav__link">
+    Backporting Fixes
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#dependencies" class="md-nav__link">
     Dependencies
   </a>
@@ -2062,6 +2069,20 @@
   
 </nav>
       
+    </li>
+  
+
+            
+          
+            
+              
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../backporting-fixes/" class="md-nav__link">
+        Backporting Fixes
+      </a>
     </li>
   
 
@@ -2181,6 +2202,13 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#backporting-fixes" class="md-nav__link">
+    Backporting Fixes
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#dependencies" class="md-nav__link">
     Dependencies
   </a>
@@ -2237,6 +2265,11 @@ please <a href="https://bit.ly/argo-data-weekly">see here</a>.</p>
 </ul>
 <h3 id="running-locally">Running Locally<a class="headerlink" href="#running-locally" title="Permanent link">&para;</a></h3>
 <p>To run Argo Events locally for development: <a href="../developer_guide/">developer guide</a>.</p>
+<h3 id="backporting-fixes">Backporting Fixes<a class="headerlink" href="#backporting-fixes" title="Permanent link">&para;</a></h3>
+<p>If your PR contains a bug fix, and you want to have that fix backported to a previous release branch, label your PR with <code>cherry-pick/x.y</code> (example: <code>cherry-pick/1.9</code>).
+The cherry-pick bot opens the backport PR once your PR is merged, or straight away if you add the label after it is merged.
+If you do not have access to add labels, ask a maintainer to add them for you.
+See <a href="../backporting-fixes/">Backporting Fixes</a> for details, including what to do when the cherry-pick fails.</p>
 <h3 id="dependencies">Dependencies<a class="headerlink" href="#dependencies" title="Permanent link">&para;</a></h3>
 <p>Dependencies increase the risk of security issues and have on-going maintenance costs.</p>
 <p>The dependency must pass these tests:</p>
@@ -2313,13 +2346,13 @@ please <a href="https://bit.ly/argo-data-weekly">see here</a>.</p>
       
       
         
-        <a href="../releases/" class="md-footer__link md-footer__link--next" aria-label="Next: Releases" rel="next">
+        <a href="../backporting-fixes/" class="md-footer__link md-footer__link--next" aria-label="Next: Backporting Fixes" rel="next">
           <div class="md-footer__title">
             <div class="md-ellipsis">
               <span class="md-footer__direction">
                 Next
               </span>
-              Releases
+              Backporting Fixes
             </div>
           </div>
           <div class="md-footer__button md-icon">
