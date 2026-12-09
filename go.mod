@@ -91,7 +91,7 @@ require (
 	golang.org/x/crypto v0.59.0
 	golang.org/x/tools v0.53.0
 	google.golang.org/api v0.317.0
-	google.golang.org/grpc v1.85.0
+	google.golang.org/grpc v1.85.1
 	google.golang.org/grpc/cmd/protoc-gen-go-grpc v1.6.2
 	google.golang.org/protobuf v1.36.12
 	gopkg.in/jcmturner/gokrb5.v5 v5.3.0
