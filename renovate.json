@@ -1,0 +1,78 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "dependencyDashboard": {
+    "enabled": true
+  },
+  "labels": [
+    "dependencies"
+  ],
+  "baseBranchPatterns": [
+    "master",
+    "release-1.9"
+  ],
+  "packageRules": [
+    {
+      "description": "Disable aws-sdk-go v1 updates: frequent and usually unrelated (v2 modules are still updated)",
+      "matchPackageNames": [
+        "github.com/aws/aws-sdk-go"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Only allow patch updates on release branches",
+      "matchBaseBranches": [
+        "release-1.9"
+      ],
+      "matchUpdateTypes": [
+        "major",
+        "minor"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Automerge patch updates on master",
+      "matchBaseBranches": [
+        "master"
+      ],
+      "matchUpdateTypes": [
+        "patch"
+      ],
+      "automerge": true
+    },
+    {
+      "description": "Group the k8s.io modules, controller-runtime and controller-tools: they must move together, and need codegen re-run by hand. Keep this after the automerge rule, so its automerge: false wins",
+      "matchPackageNames": [
+        "k8s.io/api",
+        "k8s.io/apiextensions-apiserver",
+        "k8s.io/apimachinery",
+        "k8s.io/client-go",
+        "k8s.io/code-generator",
+        "sigs.k8s.io/controller-runtime",
+        "sigs.k8s.io/controller-tools"
+      ],
+      "groupName": "k8s.io and controller-runtime",
+      "automerge": false
+    }
+  ],
+  "platformAutomerge": true,
+  "postUpdateOptions": [
+    "gomodTidy",
+    "gomodUpdateImportPaths"
+  ],
+  "customManagers": [
+    {
+      "description": "golangci-lint version installed by the Makefile",
+      "customType": "regex",
+      "managerFilePatterns": ["/^Makefile$/"],
+      "matchStrings": [
+        "golangci-lint\\.run/install\\.sh \\| sh -s -- .* (?<currentValue>v\\d+\\.\\d+\\.\\d+)"
+      ],
+      "depNameTemplate": "golangci/golangci-lint",
+      "datasourceTemplate": "github-releases"
+    }
+  ],
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "enabled": true
+  }
+}
