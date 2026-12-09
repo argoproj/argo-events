@@ -19,7 +19,7 @@ jobs:
   validate:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       # renovate-config-validator silently accepts duplicate keys, but the hosted
       # app rejects the config and stops opening PRs.
       - name: Reject duplicate keys in renovate.json
