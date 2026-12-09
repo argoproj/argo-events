@@ -1190,6 +1190,9 @@ message EventSourceSpec {
   // RevisionHistoryLimit specifies how many old deployment revisions to retain
   // +optional
   optional int32 revisionHistoryLimit = 37;
+
+  // IMAP event sources
+  map<string, IMAPEventSource> imap = 38;
 }
 
 // EventSourceStatus holds the status of the event-source resource
@@ -1516,6 +1519,7 @@ message HDFSEventSource {
   // CheckInterval is a string that describes an interval duration to check the directory state, e.g. 1s, 30m, 2h... (defaults to 1m)
   optional string checkInterval = 3;
 
+  // Addresses is accessible addresses of HDFS name nodes
   repeated string addresses = 4;
 
   // HDFSUser is the user to access HDFS file system.
@@ -1600,6 +1604,66 @@ message HTTPTrigger {
   // Host refers to the domain name of the server (for virtual hosting).
   // +optional
   optional string host = 11;
+}
+
+// IMAPEventSource refers to event-source for IMAP related events
+message IMAPEventSource {
+  // HostAddress is the address of the host for IMAP server
+  optional string hostaddress = 1;
+
+  // Username to use to connect to broker
+  // +optional
+  optional .k8s.io.api.core.v1.SecretKeySelector username = 2;
+
+  // Password to use to connect to broker
+  // +optional
+  optional .k8s.io.api.core.v1.SecretKeySelector password = 3;
+
+  // Backoff holds parameters applied to connection.
+  // +optional
+  optional Backoff connectionBackoff = 4;
+
+  // TLS configuration for the emitter client.
+  // +optional
+  optional bool startTLS = 5;
+
+  // Metadata holds the user defined metadata which will passed along the event payload.
+  // +optional
+  map<string, string> metadata = 6;
+
+  // Mailbox to monitor (defaults to INBOX)
+  // +optional
+  optional string mailbox = 7;
+
+  // PollInterval is the interval between polls (e.g. 30s). Defaults to 30s.
+  // +optional
+  optional string pollInterval = 8;
+
+  // MarkSeen marks messages as seen after they are processed.
+  // +optional
+  optional bool markSeen = 9;
+
+  // UnseenOnly only processes messages that are not yet seen.
+  // +optional
+  optional bool unseenOnly = 10;
+
+  // Delete deletes the message after it has been successfully dispatched.
+  // +optional
+  optional bool delete = 11;
+
+  // MoveToMailbox moves the message to the specified mailbox after successful dispatch.
+  // The client uses the MOVE command when available, falling back to COPY+delete.
+  // +optional
+  optional string moveToMailbox = 12;
+
+  // IncludeAttachments when true will fetch and embed attachment data (base64-encoded in the JSON event payload).
+  // Use with care; large attachments will produce large events.
+  // +optional
+  optional bool includeAttachments = 14;
+
+  // Filter
+  // +optional
+  optional EventSourceFilter filter = 13;
 }
 
 message Int64OrString {
@@ -1709,13 +1773,6 @@ message JetStreamBus {
   // Maximum number of bytes in a message payload, 0 means unlimited. Defaults to 1MB
   // +optional
   optional string maxPayload = 19;
-
-  // ClientAdvertise is the "host:port" that the NATS servers advertise to clients, written as the
-  // "client_advertise" option of the server configuration. Set it when clients reach the servers
-  // through an address other than the pod IPs, for example a load balancer.
-  // See https://docs.nats.io/running-a-nats-service/configuration#connection-and-domain-settings.
-  // +optional
-  optional string clientAdvertise = 20;
 }
 
 message JetStreamConfig {
@@ -2534,11 +2591,6 @@ message RedisEventSource {
   // Username required for ACL style authentication if any.
   // +optional
   optional string username = 10;
-
-  // URL refers to a secret holding a Redis connection URL, e.g. redis://user:password@host:6379/0,
-  // or rediss:// to connect over TLS. It can't be combined with HostAddress, Password, Username or DB.
-  // +optional
-  optional .k8s.io.api.core.v1.SecretKeySelector url = 11;
 }
 
 // RedisStreamEventSource describes an event source for
@@ -2584,11 +2636,6 @@ message RedisStreamEventSource {
   // Username required for ACL style authentication if any.
   // +optional
   optional string username = 10;
-
-  // URL refers to a secret holding a Redis connection URL, e.g. redis://user:password@host:6379/0,
-  // or rediss:// to connect over TLS. It can't be combined with HostAddress, Password, Username or DB.
-  // +optional
-  optional .k8s.io.api.core.v1.SecretKeySelector url = 11;
 }
 
 // ResourceEventSource refers to a event-source for K8s resource related events.
@@ -2768,11 +2815,6 @@ message SNSEventSource {
   // Endpoint configures connection to a specific SNS endpoint instead of Amazons servers
   // +optional
   optional string endpoint = 10;
-
-  // STSEndpoint configures connection to a specific STS endpoint instead of Amazons servers,
-  // used to assume RoleARN and to exchange a web identity token for credentials
-  // +optional
-  optional string stsEndpoint = 11;
 }
 
 // SQSEventSource refers to event-source for AWS SQS related events

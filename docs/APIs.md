@@ -2616,6 +2616,7 @@ Backoff
 (<em>Appears on:</em>
 <a href="#argoproj.io/v1alpha1.AMQPEventSource">AMQPEventSource</a>,
 <a href="#argoproj.io/v1alpha1.EmitterEventSource">EmitterEventSource</a>,
+<a href="#argoproj.io/v1alpha1.IMAPEventSource">IMAPEventSource</a>,
 <a href="#argoproj.io/v1alpha1.K8SResourcePolicy">K8SResourcePolicy</a>,
 <a href="#argoproj.io/v1alpha1.KafkaEventSource">KafkaEventSource</a>,
 <a href="#argoproj.io/v1alpha1.MQTTEventSource">MQTTEventSource</a>,
@@ -7610,6 +7611,27 @@ retain
 
 </tr>
 
+<tr>
+
+<td>
+
+<code>imap</code></br> <em>
+<a href="#argoproj.io/v1alpha1.IMAPEventSource">
+map\[string\]github.com/argoproj/argo-events/pkg/apis/events/v1alpha1.IMAPEventSource
+</a> </em>
+</td>
+
+<td>
+
+<p>
+
+IMAP event sources
+</p>
+
+</td>
+
+</tr>
+
 </table>
 
 </td>
@@ -7658,6 +7680,7 @@ EventSourceFilter
 <a href="#argoproj.io/v1alpha1.GithubEventSource">GithubEventSource</a>,
 <a href="#argoproj.io/v1alpha1.GitlabEventSource">GitlabEventSource</a>,
 <a href="#argoproj.io/v1alpha1.HDFSEventSource">HDFSEventSource</a>,
+<a href="#argoproj.io/v1alpha1.IMAPEventSource">IMAPEventSource</a>,
 <a href="#argoproj.io/v1alpha1.KafkaEventSource">KafkaEventSource</a>,
 <a href="#argoproj.io/v1alpha1.MNSEventSource">MNSEventSource</a>,
 <a href="#argoproj.io/v1alpha1.MQTTEventSource">MQTTEventSource</a>,
@@ -8521,6 +8544,27 @@ MNS event sources
 
 RevisionHistoryLimit specifies how many old deployment revisions to
 retain
+</p>
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+<code>imap</code></br> <em>
+<a href="#argoproj.io/v1alpha1.IMAPEventSource">
+map\[string\]github.com/argoproj/argo-events/pkg/apis/events/v1alpha1.IMAPEventSource
+</a> </em>
+</td>
+
+<td>
+
+<p>
+
+IMAP event sources
 </p>
 
 </td>
@@ -10674,6 +10718,11 @@ the directory state, e.g. 1s, 30m, 2h… (defaults to 1m)
 
 <td>
 
+<p>
+
+Addresses is accessible addresses of HDFS name nodes
+</p>
+
 </td>
 
 </tr>
@@ -11115,6 +11164,329 @@ Parameters.
 <p>
 
 Host refers to the domain name of the server (for virtual hosting).
+</p>
+
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+<h3 id="argoproj.io/v1alpha1.IMAPEventSource">
+
+IMAPEventSource
+</h3>
+
+<p>
+
+(<em>Appears on:</em>
+<a href="#argoproj.io/v1alpha1.EventSourceSpec">EventSourceSpec</a>)
+</p>
+
+<p>
+
+<p>
+
+IMAPEventSource refers to event-source for IMAP related events
+</p>
+
+</p>
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>
+
+Field
+</th>
+
+<th>
+
+Description
+</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+
+<td>
+
+<code>hostAddress</code></br> <em> string </em>
+</td>
+
+<td>
+
+<p>
+
+HostAddress is the address of the host for IMAP server
+</p>
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+<code>username</code></br> <em>
+<a href="https://v1-18.docs.kubernetes.io/docs/reference/generated/kubernetes-api/v1.18/#secretkeyselector-v1-core">
+Kubernetes core/v1.SecretKeySelector </a> </em>
+</td>
+
+<td>
+
+<em>(Optional)</em>
+<p>
+
+Username to use to connect to broker
+</p>
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+<code>password</code></br> <em>
+<a href="https://v1-18.docs.kubernetes.io/docs/reference/generated/kubernetes-api/v1.18/#secretkeyselector-v1-core">
+Kubernetes core/v1.SecretKeySelector </a> </em>
+</td>
+
+<td>
+
+<em>(Optional)</em>
+<p>
+
+Password to use to connect to broker
+</p>
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+<code>connectionBackoff</code></br> <em>
+<a href="#argoproj.io/v1alpha1.Backoff"> Backoff </a> </em>
+</td>
+
+<td>
+
+<em>(Optional)</em>
+<p>
+
+Backoff holds parameters applied to connection.
+</p>
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+<code>startTLS</code></br> <em> bool </em>
+</td>
+
+<td>
+
+<em>(Optional)</em>
+<p>
+
+TLS configuration for the emitter client.
+</p>
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+<code>metadata</code></br> <em> map\[string\]string </em>
+</td>
+
+<td>
+
+<em>(Optional)</em>
+<p>
+
+Metadata holds the user defined metadata which will passed along the
+event payload.
+</p>
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+<code>mailbox</code></br> <em> string </em>
+</td>
+
+<td>
+
+<em>(Optional)</em>
+<p>
+
+Mailbox to monitor (defaults to INBOX)
+</p>
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+<code>pollInterval</code></br> <em> string </em>
+</td>
+
+<td>
+
+<em>(Optional)</em>
+<p>
+
+PollInterval is the interval between polls (e.g. 30s). Defaults to 30s.
+</p>
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+<code>markSeen</code></br> <em> bool </em>
+</td>
+
+<td>
+
+<em>(Optional)</em>
+<p>
+
+MarkSeen marks messages as seen after they are processed.
+</p>
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+<code>unseenOnly</code></br> <em> bool </em>
+</td>
+
+<td>
+
+<em>(Optional)</em>
+<p>
+
+UnseenOnly only processes messages that are not yet seen.
+</p>
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+<code>delete</code></br> <em> bool </em>
+</td>
+
+<td>
+
+<em>(Optional)</em>
+<p>
+
+Delete deletes the message after it has been successfully dispatched.
+</p>
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+<code>moveToMailbox</code></br> <em> string </em>
+</td>
+
+<td>
+
+<em>(Optional)</em>
+<p>
+
+MoveToMailbox moves the message to the specified mailbox after
+successful dispatch. The client uses the MOVE command when available,
+falling back to COPY+delete.
+</p>
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+<code>includeAttachments</code></br> <em> bool </em>
+</td>
+
+<td>
+
+<em>(Optional)</em>
+<p>
+
+IncludeAttachments when true will fetch and embed attachment data
+(base64-encoded in the JSON event payload). Use with care; large
+attachments will produce large events.
+</p>
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+<code>filter</code></br> <em>
+<a href="#argoproj.io/v1alpha1.EventSourceFilter"> EventSourceFilter
+</a> </em>
+</td>
+
+<td>
+
+<em>(Optional)</em>
+<p>
+
+Filter
 </p>
 
 </td>
@@ -11671,29 +12043,6 @@ fields include, “maxBytes”, “maxMsgs”, “maxAge” (e.g. 72h), “repl
 
 Maximum number of bytes in a message payload, 0 means unlimited.
 Defaults to 1MB
-</p>
-
-</td>
-
-</tr>
-
-<tr>
-
-<td>
-
-<code>clientAdvertise</code></br> <em> string </em>
-</td>
-
-<td>
-
-<em>(Optional)</em>
-<p>
-
-ClientAdvertise is the “host:port” that the NATS servers advertise to
-clients, written as the “client_advertise” option of the server
-configuration. Set it when clients reach the servers through an address
-other than the pod IPs, for example a load balancer. See
-<a href="https://docs.nats.io/running-a-nats-service/configuration#connection-and-domain-settings">https://docs.nats.io/running-a-nats-service/configuration#connection-and-domain-settings</a>.
 </p>
 
 </td>
@@ -16601,30 +16950,6 @@ Username required for ACL style authentication if any.
 
 </tr>
 
-<tr>
-
-<td>
-
-<code>url</code></br> <em>
-<a href="https://v1-18.docs.kubernetes.io/docs/reference/generated/kubernetes-api/v1.18/#secretkeyselector-v1-core">
-Kubernetes core/v1.SecretKeySelector </a> </em>
-</td>
-
-<td>
-
-<em>(Optional)</em>
-<p>
-
-URL refers to a secret holding a Redis connection URL,
-e.g. redis://user:password@host:<sup>6379</sup>⁄<sub>0</sub>, or
-rediss:// to connect over TLS. It can’t be combined with HostAddress,
-Password, Username or DB.
-</p>
-
-</td>
-
-</tr>
-
 </tbody>
 
 </table>
@@ -16869,30 +17194,6 @@ Filter
 <p>
 
 Username required for ACL style authentication if any.
-</p>
-
-</td>
-
-</tr>
-
-<tr>
-
-<td>
-
-<code>url</code></br> <em>
-<a href="https://v1-18.docs.kubernetes.io/docs/reference/generated/kubernetes-api/v1.18/#secretkeyselector-v1-core">
-Kubernetes core/v1.SecretKeySelector </a> </em>
-</td>
-
-<td>
-
-<em>(Optional)</em>
-<p>
-
-URL refers to a secret holding a Redis connection URL,
-e.g. redis://user:password@host:<sup>6379</sup>⁄<sub>0</sub>, or
-rediss:// to connect over TLS. It can’t be combined with HostAddress,
-Password, Username or DB.
 </p>
 
 </td>
@@ -18136,27 +18437,6 @@ Filter
 
 Endpoint configures connection to a specific SNS endpoint instead of
 Amazons servers
-</p>
-
-</td>
-
-</tr>
-
-<tr>
-
-<td>
-
-<code>stsEndpoint</code></br> <em> string </em>
-</td>
-
-<td>
-
-<em>(Optional)</em>
-<p>
-
-STSEndpoint configures connection to a specific STS endpoint instead of
-Amazons servers, used to assume RoleARN and to exchange a web identity
-token for credentials
 </p>
 
 </td>

@@ -9,6 +9,7 @@ import (
 	"hash/fnv"
 	"net/http"
 	"os"
+	"path/filepath"
 	"reflect"
 	"strings"
 
@@ -145,6 +146,9 @@ func GetSecretFromVolume(selector *v1.SecretKeySelector) (string, error) {
 func GetSecretVolumePath(selector *v1.SecretKeySelector) (string, error) {
 	if selector == nil {
 		return "", fmt.Errorf("secret key selector is nil")
+	}
+	if base := os.Getenv("ARGO_EVENTS_TEST_SECRET_BASE"); base != "" {
+		return filepath.Join(base, selector.Name, selector.Key), nil
 	}
 	return fmt.Sprintf("/argo-events/secrets/%s/%s", selector.Name, selector.Key), nil
 }

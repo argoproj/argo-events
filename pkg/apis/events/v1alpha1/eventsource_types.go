@@ -111,6 +111,8 @@ type EventSourceSpec struct {
 	// RevisionHistoryLimit specifies how many old deployment revisions to retain
 	// +optional
 	RevisionHistoryLimit *int32 `json:"revisionHistoryLimit,omitempty" protobuf:"varint,37,opt,name=revisionHistoryLimit"`
+	// IMAP event sources
+	IMAP map[string]IMAPEventSource `json:"imap,omitempty" protobuf:"bytes,38,rep,name=imap"`
 }
 
 func (e EventSourceSpec) GetReplicas() int32 {
@@ -1118,7 +1120,6 @@ type HDFSEventSource struct {
 	// CheckInterval is a string that describes an interval duration to check the directory state, e.g. 1s, 30m, 2h... (defaults to 1m)
 	CheckInterval string `json:"checkInterval,omitempty" protobuf:"bytes,3,opt,name=checkInterval"`
 	// Addresses is accessible addresses of HDFS name nodes
-
 	Addresses []string `json:"addresses" protobuf:"bytes,4,rep,name=addresses"`
 	// HDFSUser is the user to access HDFS file system.
 	// It is ignored if either ccache or keytab is used.
@@ -1144,6 +1145,53 @@ type HDFSEventSource struct {
 	// Metadata holds the user defined metadata which will passed along the event payload.
 	// +optional
 	Metadata map[string]string `json:"metadata,omitempty" protobuf:"bytes,12,rep,name=metadata"`
+	// Filter
+	// +optional
+	Filter *EventSourceFilter `json:"filter,omitempty" protobuf:"bytes,13,opt,name=filter"`
+}
+
+// IMAPEventSource refers to event-source for IMAP related events
+type IMAPEventSource struct {
+	// HostAddress is the address of the host for IMAP server
+	HostAddress string `json:"hostAddress" protobuf:"bytes,1,opt,name=hostaddress"`
+	// Username to use to connect to broker
+	// +optional
+	Username *corev1.SecretKeySelector `json:"username,omitempty" protobuf:"bytes,2,opt,name=username"`
+	// Password to use to connect to broker
+	// +optional
+	Password *corev1.SecretKeySelector `json:"password,omitempty" protobuf:"bytes,3,opt,name=password"`
+	// Backoff holds parameters applied to connection.
+	// +optional
+	ConnectionBackoff *Backoff `json:"connectionBackoff,omitempty" protobuf:"bytes,4,opt,name=connectionBackoff"`
+	// TLS configuration for the emitter client.
+	// +optional
+	StartTLS bool `json:"startTLS,omitempty" protobuf:"varint,5,opt,name=startTLS"`
+	// Metadata holds the user defined metadata which will passed along the event payload.
+	// +optional
+	Metadata map[string]string `json:"metadata,omitempty" protobuf:"bytes,6,rep,name=metadata"`
+	// Mailbox to monitor (defaults to INBOX)
+	// +optional
+	Mailbox string `json:"mailbox,omitempty" protobuf:"bytes,7,opt,name=mailbox"`
+	// PollInterval is the interval between polls (e.g. 30s). Defaults to 30s.
+	// +optional
+	PollInterval string `json:"pollInterval,omitempty" protobuf:"bytes,8,opt,name=pollInterval"`
+	// MarkSeen marks messages as seen after they are processed.
+	// +optional
+	MarkSeen bool `json:"markSeen,omitempty" protobuf:"varint,9,opt,name=markSeen"`
+	// UnseenOnly only processes messages that are not yet seen.
+	// +optional
+	UnseenOnly bool `json:"unseenOnly,omitempty" protobuf:"varint,10,opt,name=unseenOnly"`
+	// Delete deletes the message after it has been successfully dispatched.
+	// +optional
+	Delete bool `json:"delete,omitempty" protobuf:"varint,11,opt,name=delete"`
+	// MoveToMailbox moves the message to the specified mailbox after successful dispatch.
+	// The client uses the MOVE command when available, falling back to COPY+delete.
+	// +optional
+	MoveToMailbox string `json:"moveToMailbox,omitempty" protobuf:"bytes,12,opt,name=moveToMailbox"`
+	// IncludeAttachments when true will fetch and embed attachment data (base64-encoded in the JSON event payload).
+	// Use with care; large attachments will produce large events.
+	// +optional
+	IncludeAttachments bool `json:"includeAttachments,omitempty" protobuf:"varint,14,opt,name=includeAttachments"`
 	// Filter
 	// +optional
 	Filter *EventSourceFilter `json:"filter,omitempty" protobuf:"bytes,13,opt,name=filter"`
