@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.9.13 (2026-12-04)
+
+ * [b5d8bfb1](https://github.com/argoproj/argo-events/commit/b5d8bfb11e85cf27e0abcfffa3bf2426a0033016) Update manifests to v1.9.13
+ * [b4b66164](https://github.com/argoproj/argo-events/commit/b4b66164737bc1b13cb3f664aac23a8df0bfcd73) fix(eventbus): re-create JetStream stream and K/V store when a Sensor connects (#4202)
+
+### Contributors
+
+ * Michael Crenshaw
+ * kane8n
+
 ## v1.9.12 (2026-12-01)
 
  * [09aa6ce4](https://github.com/argoproj/argo-events/commit/09aa6ce4282462518a9908592b439f849ec4c9cd) Update manifests to v1.9.12
