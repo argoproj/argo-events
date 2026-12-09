@@ -28,6 +28,13 @@ We're always looking for contributors.
 
 To run Argo Events locally for development: [developer guide](developer_guide.md).
 
+### Backporting Fixes
+
+If your PR contains a bug fix, and you want to have that fix backported to a previous release branch, label your PR with `cherry-pick/x.y` (example: `cherry-pick/1.9`).
+The cherry-pick bot opens the backport PR once your PR is merged, or straight away if you add the label after it is merged.
+If you do not have access to add labels, ask a maintainer to add them for you.
+See [Backporting Fixes](backporting-fixes.md) for details, including what to do when the cherry-pick fails.
+
 ### Dependencies
 
 Dependencies increase the risk of security issues and have on-going maintenance costs.
