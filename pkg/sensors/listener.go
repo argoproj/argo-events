@@ -215,6 +215,14 @@ func (sensorCtx *SensorContext) listenEvents(ctx context.Context) error {
 			}
 
 			actionFunc := func(events map[string]cloudevents.Event) {
+				// spec.errorOnFailedRound marks the sensor as being in error
+				// state after a failed trigger round and stops processing
+				// further triggers. Honor it before running the round.
+				if sensor.Spec.ErrorOnFailedRound && sensorCtx.errored {
+					triggerLogger.Warn("sensor is in error state after a failed trigger round, skipping trigger execution")
+					return
+				}
+
 				retryStrategy := trigger.RetryStrategy
 				if retryStrategy == nil {
 					retryStrategy = &v1alpha1.Backoff{Steps: 1}
@@ -223,6 +231,11 @@ func (sensorCtx *SensorContext) listenEvents(ctx context.Context) error {
 					return sensorCtx.triggerActions(ctx, sensor, events, trigger)
 				})
 				if err != nil {
+					if sensor.Spec.ErrorOnFailedRound {
+						sensorCtx.mu.Lock()
+						sensorCtx.errored = true
+						sensorCtx.mu.Unlock()
+					}
 					triggerLogger.Warnf("failed to trigger actions, %v", err)
 					sensorCtx.metrics.ActionRetriesFailed(sensor.Name, trigger.Template.Name)
 					if trigger.DlqTrigger != nil {
