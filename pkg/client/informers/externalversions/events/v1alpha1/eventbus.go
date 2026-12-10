@@ -28,16 +28,45 @@ import (
 	eventsv1alpha1 "github.com/argoproj/argo-events/pkg/client/listers/events/v1alpha1"
 	v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
+	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	watch "k8s.io/apimachinery/pkg/watch"
 	cache "k8s.io/client-go/tools/cache"
 )
 
 // EventBusInformer provides access to a shared informer and lister for
-// EventBus.
+// EventBus. Prefer using the type-safe variant (see [TypedEventBusInformer]).
 type EventBusInformer interface {
 	Informer() cache.SharedIndexInformer
 	Lister() eventsv1alpha1.EventBusLister
 }
+
+// TypedEventBusInformer provides access to a shared informer and lister for
+// EventBus, including the type-safe TypedInformer variant.
+// It is a superset of EventBusInformer.
+type TypedEventBusInformer interface {
+	Informer() cache.SharedIndexInformer
+	TypedInformer() EventBusIndexInformer
+	Lister() eventsv1alpha1.EventBusLister
+}
+
+// EventBusIndexInformer is a wrapper around the underlying [cache.SharedIndexInformer]
+// with type-safe variants of several methods.
+type EventBusIndexInformer cache.TypedSharedIndexInformer[*apiseventsv1alpha1.EventBus]
+
+// EventBusHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerFuncs] for EventBus.
+type EventBusHandlerFuncs = cache.TypedResourceEventHandlerFuncs[*apiseventsv1alpha1.EventBus]
+
+// EventBusDetailedHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerDetailedFuncs] for EventBus.
+type EventBusDetailedHandlerFuncs = cache.TypedResourceEventHandlerDetailedFuncs[*apiseventsv1alpha1.EventBus]
+
+// EventBusFilteringHandler is a specialization of [cache.TypedFilteringResourceEventHandler] for EventBus.
+type EventBusFilteringHandler = cache.TypedFilteringResourceEventHandler[*apiseventsv1alpha1.EventBus]
+
+// EventBusIndexers is a specialization of [cache.TypedIndexers] for EventBus.
+type EventBusIndexers = cache.TypedIndexers[*apiseventsv1alpha1.EventBus]
+
+// DeletedEventBus is a specialization of [cache.DeletedObject] for EventBus.
+type DeletedEventBus = cache.DeletedObject[*apiseventsv1alpha1.EventBus]
 
 type eventBusInformer struct {
 	factory          internalinterfaces.SharedInformerFactory
@@ -48,43 +77,132 @@ type eventBusInformer struct {
 // NewEventBusInformer constructs a new informer for EventBus type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedEventBusInformer]).
 func NewEventBusInformer(client versioned.Interface, namespace string, resyncPeriod time.Duration, indexers cache.Indexers) cache.SharedIndexInformer {
-	return NewFilteredEventBusInformer(client, namespace, resyncPeriod, indexers, nil)
+	return NewEventBusInformerWithOptions(client, namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers})
+}
+
+// NewTypedEventBusInformer constructs a new informer for EventBus type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedEventBusInformer(client versioned.Interface, namespace string, resyncPeriod time.Duration, indexers EventBusIndexers) EventBusIndexInformer {
+	return NewTypedEventBusInformerWithOptions(client, namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers)})
 }
 
 // NewFilteredEventBusInformer constructs a new informer for EventBus type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedFilteredEventBusInformer]).
 func NewFilteredEventBusInformer(client versioned.Interface, namespace string, resyncPeriod time.Duration, indexers cache.Indexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) cache.SharedIndexInformer {
-	return cache.NewSharedIndexInformer(
-		&cache.ListWatch{
-			ListFunc: func(options v1.ListOptions) (runtime.Object, error) {
+	return NewTypedEventBusInformerWithOptions(client, namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers, TweakListOptions: tweakListOptions})
+}
+
+// NewTypedFilteredEventBusInformer constructs a new informer for EventBus type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedFilteredEventBusInformer(client versioned.Interface, namespace string, resyncPeriod time.Duration, indexers EventBusIndexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) EventBusIndexInformer {
+	return NewTypedEventBusInformerWithOptions(client, namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers), TweakListOptions: tweakListOptions})
+}
+
+// NewEventBusInformerWithOptions constructs a new informer for EventBus type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedEventBusInformerWithOptions]).
+func NewEventBusInformerWithOptions(client versioned.Interface, namespace string, options internalinterfaces.InformerOptions) cache.SharedIndexInformer {
+	return NewTypedEventBusInformerWithOptions(client, namespace, options)
+}
+
+// NewTypedEventBusInformerWithOptions constructs a new informer for EventBus type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedEventBusInformerWithOptions(client versioned.Interface, namespace string, options internalinterfaces.InformerOptions) EventBusIndexInformer {
+	gvr := schema.GroupVersionResource{Group: "argoproj.io", Version: "v1alpha1", Resource: "eventbuss"}
+	identifier := options.InformerName.WithResource(gvr)
+	tweakListOptions := options.TweakListOptions
+	return cache.NewTypedSharedIndexInformer[*apiseventsv1alpha1.EventBus](cache.NewSharedIndexInformerWithOptions(
+		cache.ToListWatcherWithWatchListSemantics(&cache.ListWatch{
+			ListFunc: func(opts v1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ArgoprojV1alpha1().EventBus(namespace).List(context.TODO(), options)
+				return client.ArgoprojV1alpha1().EventBus(namespace).List(context.Background(), opts)
 			},
-			WatchFunc: func(options v1.ListOptions) (watch.Interface, error) {
+			WatchFunc: func(opts v1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ArgoprojV1alpha1().EventBus(namespace).Watch(context.TODO(), options)
+				return client.ArgoprojV1alpha1().EventBus(namespace).Watch(context.Background(), opts)
 			},
-		},
+			ListWithContextFunc: func(ctx context.Context, opts v1.ListOptions) (runtime.Object, error) {
+				if tweakListOptions != nil {
+					tweakListOptions(&opts)
+				}
+				return client.ArgoprojV1alpha1().EventBus(namespace).List(ctx, opts)
+			},
+			WatchFuncWithContext: func(ctx context.Context, opts v1.ListOptions) (watch.Interface, error) {
+				if tweakListOptions != nil {
+					tweakListOptions(&opts)
+				}
+				return client.ArgoprojV1alpha1().EventBus(namespace).Watch(ctx, opts)
+			},
+		}, client),
 		&apiseventsv1alpha1.EventBus{},
-		resyncPeriod,
-		indexers,
-	)
+		cache.SharedIndexInformerOptions{
+			ResyncPeriod: options.ResyncPeriod,
+			Indexers:     options.Indexers,
+			Identifier:   identifier,
+		},
+	))
 }
 
 func (f *eventBusInformer) defaultInformer(client versioned.Interface, resyncPeriod time.Duration) cache.SharedIndexInformer {
-	return NewFilteredEventBusInformer(client, f.namespace, resyncPeriod, cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, f.tweakListOptions)
+	return NewTypedEventBusInformerWithOptions(client, f.namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, InformerName: f.factory.InformerName(), TweakListOptions: f.tweakListOptions})
 }
 
 func (f *eventBusInformer) Informer() cache.SharedIndexInformer {
-	return f.factory.InformerFor(&apiseventsv1alpha1.EventBus{}, f.defaultInformer)
+	return f.TypedInformer()
+}
+
+func (f *eventBusInformer) TypedInformer() EventBusIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apiseventsv1alpha1.EventBus](f.factory.InformerFor(&apiseventsv1alpha1.EventBus{}, f.defaultInformer))
 }
 
 func (f *eventBusInformer) Lister() eventsv1alpha1.EventBusLister {
 	return eventsv1alpha1.NewEventBusLister(f.Informer().GetIndexer())
+}
+
+// ToTypedEventBusInformer converts an untyped informer into a TypedEventBusInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *EventBus. If that is not the case, calling type-safe methods of the returned
+// TypedEventBusInformer leads to runtime panics. A safer alternative is to pass
+// around a TypedEventBusInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToTypedEventBusInformer(informer EventBusInformer) TypedEventBusInformer {
+	if informer, ok := informer.(TypedEventBusInformer); ok {
+		return informer
+	}
+	return &eventBusTypedInformerAdapter{informer}
+}
+
+type eventBusTypedInformerAdapter struct {
+	EventBusInformer
+}
+
+func (a *eventBusTypedInformerAdapter) TypedInformer() EventBusIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apiseventsv1alpha1.EventBus](a.Informer())
+}
+
+// ToEventBusIndexInformer converts an untyped informer into a EventBusIndexInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *EventBus. If that is not the case, calling type-safe methods of the returned
+// EventBusIndexInformer leads to runtime panics. A safer alternative is to pass
+// around a EventBusIndexInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToEventBusIndexInformer(informer cache.SharedIndexInformer) EventBusIndexInformer {
+	if informer, ok := informer.(EventBusIndexInformer); ok {
+		return informer
+	}
+	return cache.NewTypedSharedIndexInformer[*apiseventsv1alpha1.EventBus](informer)
 }
