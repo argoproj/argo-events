@@ -195,6 +195,49 @@ The message `'{"message":"aGVsbG8gd29ybGQ="}'` will match with the above filter 
 
 1. Look for a workflow with name starting with `data-workflow-`
 
+## Filter a push by repository and changed path
+
+To accept GitHub or Gitea push webhooks for `example/platform` only when the
+push changes a file under `deploy/`, add these filters to the Sensor dependency
+that receives the push event.
+
+```yaml
+filters:
+  dataLogicalOperator: and
+  data:
+    - path: body.repository.full_name
+      type: string
+      value:
+        - '^example/platform$'
+    - path: '[body.commits.#.added,body.commits.#.modified,body.commits.#.removed]|@flatten:{"deep":true}|#(%"deploy/*")#|#'
+      type: number
+      comparator: '>'
+      value:
+        - '0'
+```
+
+The repository filter uses an anchored regular expression to match the full
+repository name. The changed-path filter collects all three file lists from
+every commit, flattens them, and uses the GJSON pattern `deploy/*` to select
+repo-relative paths under `deploy/`. The final `|#` counts the selected paths.
+
+For example, this event data passes both filters.
+
+```json
+{
+  "body": {
+    "repository": {"full_name": "example/platform"},
+    "commits": [
+      {"added": ["docs/setup.md"], "modified": [], "removed": []},
+      {"added": [], "modified": ["deploy/base/service.yaml"], "removed": []}
+    ]
+  }
+}
+```
+
+A push from `example/platform-fork` fails the repository filter. A push to
+`example/platform` that only changes `docs/setup.md` fails the path filter.
+
 ## Further examples
 
 You can find some examples [here](https://github.com/argoproj/argo-events/tree/master/examples/sensors).
