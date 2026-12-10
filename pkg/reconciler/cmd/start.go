@@ -181,6 +181,13 @@ func Start(eventsOpts ArgoEventsControllerOpts) {
 		logger.Fatalw("Unable to watch Services", zap.Error(err))
 	}
 
+	// Watch EventBus config changes and enqueue the EventSources using it
+	if err := eventSourceController.Watch(source.Kind(mgr.GetCache(), &aev1.EventBus{},
+		handler.TypedEnqueueRequestsFromMapFunc(eventSourcesOnBus(mgr.GetClient(), logger)),
+		busConfigChanged())); err != nil {
+		logger.Fatalw("Unable to watch EventBuses for EventSources", zap.Error(err))
+	}
+
 	// Sensor controller
 	sensorController, err := controller.New(sensor.ControllerName, mgr, controller.Options{
 		Reconciler: sensor.NewReconciler(mgr.GetClient(), mgr.GetScheme(), imageName, logger),
@@ -203,6 +210,13 @@ func Start(eventsOpts ArgoEventsControllerOpts) {
 		handler.TypedEnqueueRequestForOwner[*appv1.Deployment](mgr.GetScheme(), mgr.GetRESTMapper(), &aev1.Sensor{}, handler.OnlyControllerOwner()),
 		predicate.TypedGenerationChangedPredicate[*appv1.Deployment]{})); err != nil {
 		logger.Fatalw("Unable to watch Deployments", zap.Error(err))
+	}
+
+	// Watch EventBus config changes and enqueue the Sensors using it
+	if err := sensorController.Watch(source.Kind(mgr.GetCache(), &aev1.EventBus{},
+		handler.TypedEnqueueRequestsFromMapFunc(sensorsOnBus(mgr.GetClient(), logger)),
+		busConfigChanged())); err != nil {
+		logger.Fatalw("Unable to watch EventBuses for Sensors", zap.Error(err))
 	}
 
 	logger.Infow("Starting controller manager", "version", argoevents.GetVersion())
