@@ -14098,6 +14098,29 @@ forever. Defaults to the NATS client default (60) if not specified.
 
 </tr>
 
+<tr>
+
+<td>
+
+<code>tlsHandshakeFirst</code></br> <em> bool </em>
+</td>
+
+<td>
+
+<em>(Optional)</em>
+<p>
+
+TLSHandshakeFirst performs the TLS handshake before the NATS protocol
+INFO exchange, for servers configured with <code>handshake_first</code>
+(e.g. behind a TLS passthrough proxy that routes on SNI). Implies TLS:
+without a <code>tls</code> block, the server certificate is verified
+against the system CA pool.
+</p>
+
+</td>
+
+</tr>
+
 </tbody>
 
 </table>
@@ -14244,6 +14267,29 @@ NATSAuth </a> </em>
 <p>
 
 AuthInformation
+</p>
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+<code>tlsHandshakeFirst</code></br> <em> bool </em>
+</td>
+
+<td>
+
+<em>(Optional)</em>
+<p>
+
+TLSHandshakeFirst performs the TLS handshake before the NATS protocol
+INFO exchange, for servers configured with <code>handshake_first</code>
+(e.g. behind a TLS passthrough proxy that routes on SNI). Implies TLS:
+without a <code>tls</code> block, the server certificate is verified
+against the system CA pool.
 </p>
 
 </td>

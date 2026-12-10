@@ -102,6 +102,14 @@ NATS event-source specification is available [here](../../APIs.md#argoproj.io/v1
 
 1.  Once a message is published, an argo workflow will be triggered. Run `argo list` to find the workflow.
 
+## TLS handshake first
+
+If the NATS server is configured with `tls { handshake_first: true }` (for example, when it sits behind a TLS
+passthrough proxy that routes on SNI), the client must start the TLS handshake before the NATS protocol exchange.
+Set `tlsHandshakeFirst: true` on the event source. It implies TLS: without a `tls` block the server certificate is
+verified against the system CA pool, so add a `tls` block for a custom CA or client certificates. The NATS trigger
+supports the same field.
+
 ## Troubleshoot
 
 Please read the [FAQ](https://argoproj.github.io/argo-events/FAQ/).

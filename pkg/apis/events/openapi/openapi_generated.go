@@ -5495,6 +5495,13 @@ func schema_pkg_apis_events_v1alpha1_NATSEventsSource(ref common.ReferenceCallba
 							Format:      "int32",
 						},
 					},
+					"tlsHandshakeFirst": {
+						SchemaProps: spec.SchemaProps{
+							Description: "TLSHandshakeFirst performs the TLS handshake before the NATS protocol INFO exchange, for servers configured with `handshake_first` (e.g. behind a TLS passthrough proxy that routes on SNI). Implies TLS: without a `tls` block, the server certificate is verified against the system CA pool.",
+							Type:        []string{"boolean"},
+							Format:      "",
+						},
+					},
 				},
 				Required: []string{"url", "subject"},
 			},
@@ -5563,6 +5570,13 @@ func schema_pkg_apis_events_v1alpha1_NATSTrigger(ref common.ReferenceCallback) c
 						SchemaProps: spec.SchemaProps{
 							Description: "AuthInformation",
 							Ref:         ref("github.com/argoproj/argo-events/pkg/apis/events/v1alpha1.NATSAuth"),
+						},
+					},
+					"tlsHandshakeFirst": {
+						SchemaProps: spec.SchemaProps{
+							Description: "TLSHandshakeFirst performs the TLS handshake before the NATS protocol INFO exchange, for servers configured with `handshake_first` (e.g. behind a TLS passthrough proxy that routes on SNI). Implies TLS: without a `tls` block, the server certificate is verified against the system CA pool.",
+							Type:        []string{"boolean"},
+							Format:      "",
 						},
 					},
 				},

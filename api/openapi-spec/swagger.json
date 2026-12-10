@@ -2894,6 +2894,10 @@
           "description": "TLS configuration for the nats client.",
           "$ref": "#/definitions/io.argoproj.events.v1alpha1.TLSConfig"
         },
+        "tlsHandshakeFirst": {
+          "description": "TLSHandshakeFirst performs the TLS handshake before the NATS protocol INFO exchange, for servers configured with `handshake_first` (e.g. behind a TLS passthrough proxy that routes on SNI). Implies TLS: without a `tls` block, the server certificate is verified against the system CA pool.",
+          "type": "boolean"
+        },
         "url": {
           "description": "URL to connect to NATS cluster",
           "type": "string"
@@ -2932,6 +2936,10 @@
         "tls": {
           "description": "TLS configuration for the NATS producer.",
           "$ref": "#/definitions/io.argoproj.events.v1alpha1.TLSConfig"
+        },
+        "tlsHandshakeFirst": {
+          "description": "TLSHandshakeFirst performs the TLS handshake before the NATS protocol INFO exchange, for servers configured with `handshake_first` (e.g. behind a TLS passthrough proxy that routes on SNI). Implies TLS: without a `tls` block, the server certificate is verified against the system CA pool.",
+          "type": "boolean"
         },
         "url": {
           "description": "URL of the NATS cluster.",

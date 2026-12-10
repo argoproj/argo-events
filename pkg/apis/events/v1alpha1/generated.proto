@@ -2091,6 +2091,12 @@ message NATSEventsSource {
   // keeps reconnecting forever. Defaults to the NATS client default (60) if not specified.
   // +optional
   optional int32 maxReconnects = 10;
+
+  // TLSHandshakeFirst performs the TLS handshake before the NATS protocol INFO exchange, for servers
+  // configured with `handshake_first` (e.g. behind a TLS passthrough proxy that routes on SNI).
+  // Implies TLS: without a `tls` block, the server certificate is verified against the system CA pool.
+  // +optional
+  optional bool tlsHandshakeFirst = 11;
 }
 
 // NATSTrigger refers to the specification of the NATS trigger.
@@ -2112,6 +2118,12 @@ message NATSTrigger {
   // AuthInformation
   // +optional
   optional NATSAuth auth = 6;
+
+  // TLSHandshakeFirst performs the TLS handshake before the NATS protocol INFO exchange, for servers
+  // configured with `handshake_first` (e.g. behind a TLS passthrough proxy that routes on SNI).
+  // Implies TLS: without a `tls` block, the server certificate is verified against the system CA pool.
+  // +optional
+  optional bool tlsHandshakeFirst = 7;
 }
 
 // NSQEventSource describes the event source for NSQ PubSub

@@ -577,6 +577,11 @@ type NATSEventsSource struct {
 	// keeps reconnecting forever. Defaults to the NATS client default (60) if not specified.
 	// +optional
 	MaxReconnects *int32 `json:"maxReconnects,omitempty" protobuf:"varint,10,opt,name=maxReconnects"`
+	// TLSHandshakeFirst performs the TLS handshake before the NATS protocol INFO exchange, for servers
+	// configured with `handshake_first` (e.g. behind a TLS passthrough proxy that routes on SNI).
+	// Implies TLS: without a `tls` block, the server certificate is verified against the system CA pool.
+	// +optional
+	TLSHandshakeFirst bool `json:"tlsHandshakeFirst,omitempty" protobuf:"varint,11,opt,name=tlsHandshakeFirst"`
 }
 
 // NATSAuth refers to the auth info for NATS EventSource
