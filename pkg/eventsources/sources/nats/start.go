@@ -93,6 +93,9 @@ func (el *EventListener) StartListening(ctx context.Context, dispatch func([]byt
 		}
 		opt = append(opt, natslib.Secure(tlsConfig))
 	}
+	if natsEventSource.TLSHandshakeFirst {
+		opt = append(opt, natslib.TLSHandshakeFirst())
+	}
 
 	if natsEventSource.Auth != nil {
 		switch {

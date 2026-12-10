@@ -39,6 +39,17 @@ spec:
 #          name: my-secret
 #          key: client-key-key
 
+#    # For a server configured with `tls { handshake_first: true }`, e.g. one behind a TLS passthrough proxy
+#    example-tls-handshake-first:
+#      url: tls://nats.argo-events.svc:4222
+#      jsonBody: true
+#      subject: "foo"
+#      tlsHandshakeFirst: true
+#      tls:
+#        caCertSecret:
+#          name: my-secret
+#          key: ca-cert-key
+
 #    example-auth-basic:
 #      url: nats://nats.argo-events.svc:4222
 #      jsonBody: true

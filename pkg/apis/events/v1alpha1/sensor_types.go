@@ -645,6 +645,11 @@ type NATSTrigger struct {
 	// AuthInformation
 	// +optional
 	Auth *NATSAuth `json:"auth,omitempty" protobuf:"bytes,6,opt,name=auth"`
+	// TLSHandshakeFirst performs the TLS handshake before the NATS protocol INFO exchange, for servers
+	// configured with `handshake_first` (e.g. behind a TLS passthrough proxy that routes on SNI).
+	// Implies TLS: without a `tls` block, the server certificate is verified against the system CA pool.
+	// +optional
+	TLSHandshakeFirst bool `json:"tlsHandshakeFirst,omitempty" protobuf:"varint,7,opt,name=tlsHandshakeFirst"`
 }
 
 // CustomTrigger refers to the specification of the custom trigger.

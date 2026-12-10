@@ -18,6 +18,7 @@ package nats
 
 import (
 	"context"
+	"crypto/tls"
 	"net"
 	"testing"
 	"time"
@@ -26,6 +27,7 @@ import (
 	eventsourcecommon "github.com/argoproj/argo-events/pkg/eventsources/common"
 	metrics "github.com/argoproj/argo-events/pkg/metrics"
 	"github.com/argoproj/argo-events/pkg/shared/logging"
+	sharedtls "github.com/argoproj/argo-events/pkg/shared/tls"
 	"github.com/nats-io/nats-server/v2/server"
 	natslib "github.com/nats-io/nats.go"
 	"github.com/stretchr/testify/require"
@@ -41,7 +43,7 @@ func TestStartListening_ReturnsWhenReconnectsAreExhausted(t *testing.T) {
 	url := natServer.ClientURL()
 
 	maxReconnects := int32(2)
-	dispatched, result := startListener(t, url, &maxReconnects)
+	dispatched, result := startListener(t, v1alpha1.NATSEventsSource{URL: url, Subject: testSubject, MaxReconnects: &maxReconnects})
 	publishUntilDispatched(t, url, dispatched)
 
 	stopNatsServer(natServer)
@@ -61,7 +63,7 @@ func TestStartListening_ResubscribesAfterOutageWithUnlimitedReconnects(t *testin
 	port := natServer.Addr().(*net.TCPAddr).Port
 
 	unlimitedReconnects := int32(-1)
-	dispatched, result := startListener(t, url, &unlimitedReconnects)
+	dispatched, result := startListener(t, v1alpha1.NATSEventsSource{URL: url, Subject: testSubject, MaxReconnects: &unlimitedReconnects})
 	publishUntilDispatched(t, url, dispatched)
 
 	// Stay down for far more reconnect attempts than the limited test above allows.
@@ -78,10 +80,59 @@ func TestStartListening_ResubscribesAfterOutageWithUnlimitedReconnects(t *testin
 	}
 }
 
+func TestStartListening_HandshakeFirstServer(t *testing.T) {
+	natServer := startNatsServer(t, &server.Options{
+		Host:              "127.0.0.1",
+		Port:              -1,
+		NoLog:             true,
+		NoSigs:            true,
+		TLSConfig:         selfSignedServerTLSConfig(t),
+		TLSHandshakeFirst: true,
+	})
+	defer stopNatsServer(natServer)
+	url := natServer.ClientURL()
+	publisherOpts := []natslib.Option{
+		natslib.Secure(&tls.Config{InsecureSkipVerify: true}), //nolint:gosec // self-signed test certificate
+		natslib.TLSHandshakeFirst(),
+	}
+
+	for _, tlsHandshakeFirst := range []bool{true, false} {
+		dispatched, _ := startListener(t, v1alpha1.NATSEventsSource{
+			URL:               url,
+			Subject:           testSubject,
+			TLS:               &v1alpha1.TLSConfig{InsecureSkipVerify: true},
+			TLSHandshakeFirst: tlsHandshakeFirst,
+		})
+		if tlsHandshakeFirst {
+			publishUntilDispatched(t, url, dispatched, publisherOpts...)
+		} else {
+			// The server waits for the TLS handshake before INFO, so a listener that waits for INFO first never
+			// subscribes.
+			require.False(t, publishUntil(t, url, dispatched, 300*time.Millisecond, publisherOpts...),
+				"listener without tlsHandshakeFirst dispatched an event")
+		}
+	}
+}
+
+// selfSignedServerTLSConfig returns a server TLS config with a throwaway certificate.
+func selfSignedServerTLSConfig(t *testing.T) *tls.Config {
+	t.Helper()
+	key, cert, _, err := sharedtls.CreateCerts("test", []string{"localhost"}, time.Now().Add(time.Hour), true, false)
+	require.NoError(t, err)
+	keyPair, err := tls.X509KeyPair(cert, key)
+	require.NoError(t, err)
+	return &tls.Config{Certificates: []tls.Certificate{keyPair}, MinVersion: tls.VersionTLS12}
+}
+
 func runNatsServer(t *testing.T, port int) *server.Server {
 	t.Helper()
+	return startNatsServer(t, &server.Options{Host: "127.0.0.1", Port: port, NoLog: true, NoSigs: true})
+}
 
-	natsServer, err := server.NewServer(&server.Options{Host: "127.0.0.1", Port: port, NoLog: true, NoSigs: true})
+func startNatsServer(t *testing.T, opts *server.Options) *server.Server {
+	t.Helper()
+
+	natsServer, err := server.NewServer(opts)
 	require.NoError(t, err)
 
 	go natsServer.Start()
@@ -99,7 +150,7 @@ func stopNatsServer(s *server.Server) {
 
 // startListener runs StartListening in the background and returns the
 // dispatched events and the result.
-func startListener(t *testing.T, url string, maxReconnects *int32) (<-chan []byte, <-chan error) {
+func startListener(t *testing.T, source v1alpha1.NATSEventsSource) (<-chan []byte, <-chan error) {
 	t.Helper()
 	ctx, cancel := context.WithCancel(logging.WithLogger(context.Background(), logging.NewArgoEventsLogger()))
 	t.Cleanup(cancel)
@@ -107,7 +158,7 @@ func startListener(t *testing.T, url string, maxReconnects *int32) (<-chan []byt
 	el := &EventListener{
 		EventSourceName: "nats-test",
 		EventName:       "nats-test",
-		NATSEventSource: v1alpha1.NATSEventsSource{URL: url, Subject: testSubject, MaxReconnects: maxReconnects},
+		NATSEventSource: source,
 		Metrics:         metrics.NewMetrics("nats-test"),
 	}
 	dispatched := make(chan []byte, 100)
@@ -125,13 +176,20 @@ func startListener(t *testing.T, url string, maxReconnects *int32) (<-chan []byt
 
 // publishUntilDispatched publishes until the listener dispatches a message,
 // as it may still be (re)subscribing.
-func publishUntilDispatched(t *testing.T, url string, dispatched <-chan []byte) {
+func publishUntilDispatched(t *testing.T, url string, dispatched <-chan []byte, opts ...natslib.Option) {
 	t.Helper()
-	conn, err := natslib.Connect(url)
+	require.True(t, publishUntil(t, url, dispatched, 5*time.Second, opts...), "no event dispatched")
+}
+
+// publishUntil publishes until the listener dispatches a message or the timeout passes, and reports whether it
+// dispatched one.
+func publishUntil(t *testing.T, url string, dispatched <-chan []byte, timeout time.Duration, opts ...natslib.Option) bool {
+	t.Helper()
+	conn, err := natslib.Connect(url, opts...)
 	require.NoError(t, err)
 	defer conn.Close()
 
-	deadline := time.After(5 * time.Second)
+	deadline := time.After(timeout)
 	for {
 		err := conn.Publish(testSubject, []byte("foo"))
 		require.NoError(t, err)
@@ -141,10 +199,10 @@ func publishUntilDispatched(t *testing.T, url string, dispatched <-chan []byte) 
 
 		select {
 		case <-dispatched:
-			return
+			return true
 		case <-time.After(100 * time.Millisecond):
 		case <-deadline:
-			t.Fatal("no event dispatched")
+			return false
 		}
 	}
 }

@@ -58,6 +58,9 @@ func NewNATSTrigger(sensor *v1alpha1.Sensor, trigger *v1alpha1.Trigger, natsConn
 			}
 			opt = append(opt, natslib.Secure(tlsConfig))
 		}
+		if natstrigger.TLSHandshakeFirst {
+			opt = append(opt, natslib.TLSHandshakeFirst())
+		}
 
 		if natstrigger.Auth != nil {
 			switch {
