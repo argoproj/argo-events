@@ -25,7 +25,7 @@ import (
 	"time"
 
 	"github.com/Knetic/govaluate"
-	"github.com/antonmedv/expr"
+	"github.com/expr-lang/expr"
 	"github.com/argoproj/argo-events/pkg/apis/events/v1alpha1"
 	"github.com/argoproj/argo-events/pkg/eventbus"
 	eventbuscommon "github.com/argoproj/argo-events/pkg/eventbus/common"

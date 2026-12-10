@@ -7,8 +7,8 @@ import (
 	"strings"
 
 	"github.com/Masterminds/sprig/v3"
-	"github.com/antonmedv/expr"
-	"github.com/antonmedv/expr/builtin"
+	"github.com/expr-lang/expr"
+	"github.com/expr-lang/expr/builtin"
 	"github.com/doublerebel/bellows"
 	"github.com/evilmonkeyinc/jsonpath"
 )
