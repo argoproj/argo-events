@@ -30,7 +30,8 @@ net:
 	t.Run("Empty config", func(t *testing.T) {
 		conf, err := GetSaramaConfigFromYAMLString("")
 		assert.NoError(t, err)
-		assert.Equal(t, 1000000, conf.Producer.MaxMessageBytes)
+		// sarama's default, 1 MiB since v1.43.1 (IBM/sarama#2804), matching Kafka's message.max.bytes
+		assert.Equal(t, 1024*1024, conf.Producer.MaxMessageBytes)
 		assert.Equal(t, 5, conf.Admin.Retry.Max)
 		assert.Equal(t, int32(1), conf.Consumer.Fetch.Min)
 		assert.Equal(t, 5, conf.Net.MaxOpenRequests)
