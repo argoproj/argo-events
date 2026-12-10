@@ -91,6 +91,15 @@
       ],
       "depNameTemplate": "argoproj/argo-workflows",
       "datasourceTemplate": "github-releases"
+    },
+    {
+      "description": "k3s image the E2E tests run Kubernetes with (ci.yaml K3S_IMAGE)",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/ci\\.yaml$/"],
+      "matchStrings": [
+        "K3S_IMAGE: (?<depName>rancher/k3s):(?<currentValue>v\\d+\\.\\d+\\.\\d+-k3s\\d+)"
+      ],
+      "datasourceTemplate": "docker"
     }
   ],
   "osvVulnerabilityAlerts": true,

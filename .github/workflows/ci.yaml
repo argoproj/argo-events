@@ -96,6 +96,9 @@ jobs:
     timeout-minutes: 25
     env:
       KUBECONFIG: /home/runner/.kubeconfig
+      # Kubernetes version the E2E tests run against, kept in step with the
+      # k8s.io client libraries. Updated by Renovate (see renovate.json).
+      K3S_IMAGE: rancher/k3s:v1.37.3-k3s1
     strategy:
       fail-fast: false
       max-parallel: 4
@@ -126,7 +129,7 @@ jobs:
           https://raw.githubusercontent.com/rancher/k3d/main/install.sh | bash &
       - name: Create k3d cluster
         run: |
-          k3d cluster create e2e
+          k3d cluster create e2e --image "$K3S_IMAGE"
           mkdir -p ~/.kube
           k3d kubeconfig get e2e > ~/.kube/argo-events-e2e-config
       - name: Install Argo Events
