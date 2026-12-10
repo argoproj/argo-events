@@ -119,8 +119,8 @@ github.com/alibabacloud-go/debug v1.0.1 h1:MsW9SmUtbb1Fnt3ieC6NNZi6aEwrXfDksD4QA
 github.com/alibabacloud-go/debug v1.0.1/go.mod h1:8gfgZCCAC3+SCzjWtY053FrOcd4/qlH6IHTI4QyICOc=
 github.com/alibabacloud-go/tea v1.2.2 h1:aTsR6Rl3ANWPfqeQugPglfurloyBJY85eFy7Gc1+8oU=
 github.com/alibabacloud-go/tea v1.2.2/go.mod h1:CF3vOzEMAG+bR4WOql8gc2G9H3EkH3ZLAQdpmpXMgwk=
-github.com/aliyun/aliyun-mns-go-sdk v1.0.11 h1:QMlY1wKS4PlqtplAk90yRt14sAPFJCJRdvH8YnxrL6M=
-github.com/aliyun/aliyun-mns-go-sdk v1.0.11/go.mod h1:RcxKWWL/k8ne9wmaHPPb/cWOS5758HphMilzOzf6Ax0=
+github.com/aliyun/aliyun-mns-go-sdk/v2 v2.0.2 h1:pH0I/8q3wObGZ25lCcXptEAwJAMNx0JtMj6qyFtn21I=
+github.com/aliyun/aliyun-mns-go-sdk/v2 v2.0.2/go.mod h1:72JksEk3a3p9zKT6kt0AHyVKc9b0DztOciUty5Gne6o=
 github.com/aliyun/credentials-go v1.3.10 h1:45Xxrae/evfzQL9V10zL3xX31eqgLWEaIdCoPipOEQA=
 github.com/aliyun/credentials-go v1.3.10/go.mod h1:Jm6d+xIgwJVLVWT561vy67ZRP4lPTQxMbEYRuT2Ti1U=
 github.com/andybalholm/brotli v1.2.7 h1:UgafRPGMam5ySHfRkhthMqOFA6IFoeF3D7mWIDLjG5A=

@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	ali_mns "github.com/aliyun/aliyun-mns-go-sdk"
+	ali_mns "github.com/aliyun/aliyun-mns-go-sdk/v2"
 	aev1 "github.com/argoproj/argo-events/pkg/apis/events/v1alpha1"
 	"github.com/argoproj/argo-events/pkg/eventsources/common"
 	"github.com/argoproj/argo-events/pkg/eventsources/events"
