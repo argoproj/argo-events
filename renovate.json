@@ -19,6 +19,18 @@
       "enabled": false
     },
     {
+      "description": "Bump the go directive in go.mod with new Go releases: Renovate leaves it alone by default, and it sets the Go version CI and releases build with",
+      "matchManagers": ["gomod"],
+      "matchDepNames": ["go"],
+      "matchDepTypes": ["golang"],
+      "rangeStrategy": "bump"
+    },
+    {
+      "description": "Move Go in one PR: the go directive and the golang image",
+      "matchDepNames": ["go", "golang"],
+      "groupName": "go"
+    },
+    {
       "description": "Only allow patch updates on release branches",
       "matchBaseBranches": [
         "release-1.9"
