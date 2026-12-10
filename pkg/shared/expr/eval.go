@@ -7,10 +7,10 @@ import (
 	"strings"
 
 	"github.com/Masterminds/sprig/v3"
-	"github.com/expr-lang/expr"
-	"github.com/expr-lang/expr/builtin"
 	"github.com/doublerebel/bellows"
 	"github.com/evilmonkeyinc/jsonpath"
+	"github.com/expr-lang/expr"
+	"github.com/expr-lang/expr/builtin"
 )
 
 func EvalBool(input string, env interface{}) (bool, error) {
