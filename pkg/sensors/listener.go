@@ -25,7 +25,6 @@ import (
 	"time"
 
 	"github.com/Knetic/govaluate"
-	"github.com/antonmedv/expr"
 	"github.com/argoproj/argo-events/pkg/apis/events/v1alpha1"
 	"github.com/argoproj/argo-events/pkg/eventbus"
 	eventbuscommon "github.com/argoproj/argo-events/pkg/eventbus/common"
@@ -35,6 +34,7 @@ import (
 	"github.com/argoproj/argo-events/pkg/shared/logging"
 	sharedutil "github.com/argoproj/argo-events/pkg/shared/util"
 	cloudevents "github.com/cloudevents/sdk-go/v2"
+	"github.com/expr-lang/expr"
 	cronlib "github.com/robfig/cron/v3"
 	"go.uber.org/ratelimit"
 	"go.uber.org/zap"
