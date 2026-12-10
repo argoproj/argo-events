@@ -37,7 +37,7 @@ require (
 	github.com/eclipse/paho.mqtt.golang v1.5.2
 	github.com/emitter-io/go/v2 v2.1.0
 	github.com/evilmonkeyinc/jsonpath v0.8.1
-	github.com/expr-lang/expr v1.18.1
+	github.com/expr-lang/expr v1.18.2
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/gavv/httpexpect/v2 v2.17.0
 	github.com/gfleury/go-bitbucket-v1 v0.0.0-20240917142304-df385efaac68
