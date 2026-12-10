@@ -125,7 +125,12 @@ func (router *Router) PostInactivate() error {
 		if !ok {
 			return fmt.Errorf("can not find hook ID for project %s", p)
 		}
-		if err := router.gerritHookService.Delete(p, gerritEventSource.HookName); err != nil {
+		// The event source's context is already cancelled when the route is
+		// inactivated, so give each deletion its own deadline.
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		err := router.gerritHookService.Delete(ctx, p, gerritEventSource.HookName)
+		cancel()
+		if err != nil {
 			return fmt.Errorf("failed to delete hook for project %s. err: %w", p, err)
 		}
 		logger.Infof("Gerrit hook deleted for project %s", p)
@@ -168,7 +173,7 @@ func (el *EventListener) StartListening(ctx context.Context, dispatch func([]byt
 
 		logger.Info("setting up the client to connect to Gerrit...")
 		var err error
-		router.gerritClient, err = gerrit.NewClient(router.gerritEventSource.GerritBaseURL, nil)
+		router.gerritClient, err = gerrit.NewClient(ctx, router.gerritEventSource.GerritBaseURL, nil)
 		if err != nil {
 			return fmt.Errorf("failed to initialize client, %w", err)
 		}
@@ -187,7 +192,7 @@ func (el *EventListener) StartListening(ctx context.Context, dispatch func([]byt
 
 		f := func() {
 			for _, p := range gerritEventSource.Projects {
-				hooks, err := router.gerritHookService.List(p)
+				hooks, err := router.gerritHookService.List(ctx, p)
 				if err != nil {
 					logger.Errorf("failed to list existing webhooks of project %s. err: %+v", p, err)
 					continue
@@ -200,7 +205,7 @@ func (el *EventListener) StartListening(ctx context.Context, dispatch func([]byt
 					}
 				}
 				logger.Infof("hook not found for project %s, creating ...", p)
-				if _, err := router.gerritHookService.Create(p, gerritEventSource.HookName, opt); err != nil {
+				if _, err := router.gerritHookService.Create(ctx, p, gerritEventSource.HookName, opt); err != nil {
 					logger.Errorf("failed to create gerrit webhook for project %s. err: %+v", p, err)
 					continue
 				}

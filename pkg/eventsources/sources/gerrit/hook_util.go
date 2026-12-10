@@ -1,6 +1,7 @@
 package gerrit
 
 import (
+	"context"
 	"fmt"
 	"net/url"
 
@@ -17,9 +18,9 @@ type gerritWebhookService struct {
 	client *gerrit.Client
 }
 
-func (g *gerritWebhookService) List(project string) (map[string]*ProjectHookConfigs, error) {
+func (g *gerritWebhookService) List(ctx context.Context, project string) (map[string]*ProjectHookConfigs, error) {
 	endpoints := fmt.Sprintf("/config/server/webhooks~projects/%s/remotes/", url.QueryEscape(project))
-	req, err := g.client.NewRequest("GET", endpoints, nil)
+	req, err := g.client.NewRequest(ctx, "GET", endpoints, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -31,9 +32,9 @@ func (g *gerritWebhookService) List(project string) (map[string]*ProjectHookConf
 	return hooks, nil
 }
 
-func (g *gerritWebhookService) Get(project, remoteName string) (*ProjectHookConfigs, error) {
+func (g *gerritWebhookService) Get(ctx context.Context, project, remoteName string) (*ProjectHookConfigs, error) {
 	endpoints := fmt.Sprintf("/config/server/webhooks~projects/%s/remotes/%s/", url.QueryEscape(project), url.QueryEscape(remoteName))
-	req, err := g.client.NewRequest("GET", endpoints, nil)
+	req, err := g.client.NewRequest(ctx, "GET", endpoints, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -45,9 +46,9 @@ func (g *gerritWebhookService) Get(project, remoteName string) (*ProjectHookConf
 	return hook, nil
 }
 
-func (g *gerritWebhookService) Create(project, remoteName string, hook *ProjectHookConfigs) (*ProjectHookConfigs, error) {
+func (g *gerritWebhookService) Create(ctx context.Context, project, remoteName string, hook *ProjectHookConfigs) (*ProjectHookConfigs, error) {
 	endpoints := fmt.Sprintf("/config/server/webhooks~projects/%s/remotes/%s/", url.QueryEscape(project), url.QueryEscape(remoteName))
-	req, err := g.client.NewRequest("PUT", endpoints, hook)
+	req, err := g.client.NewRequest(ctx, "PUT", endpoints, hook)
 	if err != nil {
 		return nil, err
 	}
@@ -59,9 +60,9 @@ func (g *gerritWebhookService) Create(project, remoteName string, hook *ProjectH
 	return res, nil
 }
 
-func (g *gerritWebhookService) Delete(project, remoteName string) error {
+func (g *gerritWebhookService) Delete(ctx context.Context, project, remoteName string) error {
 	endpoints := fmt.Sprintf("/config/server/webhooks~projects/%s/remotes/%s/", url.QueryEscape(project), url.QueryEscape(remoteName))
-	req, err := g.client.NewRequest("DELETE", endpoints, nil)
+	req, err := g.client.NewRequest(ctx, "DELETE", endpoints, nil)
 	if err != nil {
 		return err
 	}
