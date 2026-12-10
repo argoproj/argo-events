@@ -24,7 +24,6 @@ require (
 	github.com/ahmetb/gen-crd-api-reference-docs v0.3.0
 	github.com/aliyun/aliyun-mns-go-sdk v1.0.11
 	github.com/andygrunwald/go-gerrit v0.0.0-20230325081502-da63a5c62d80
-	github.com/antonmedv/expr v1.15.5
 	github.com/apache/openwhisk-client-go v0.0.0-20250309042127-fa7fa7e48863
 	github.com/apache/pulsar-client-go v0.12.0
 	github.com/argoproj/notifications-engine v0.4.1-0.20250309174002-87bf0576a872
@@ -38,6 +37,7 @@ require (
 	github.com/eclipse/paho.mqtt.golang v1.5.2
 	github.com/emitter-io/go/v2 v2.1.0
 	github.com/evilmonkeyinc/jsonpath v0.8.1
+	github.com/expr-lang/expr v1.18.1
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/gavv/httpexpect/v2 v2.16.0
 	github.com/gfleury/go-bitbucket-v1 v0.0.0-20240917142304-df385efaac68
