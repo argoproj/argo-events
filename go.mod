@@ -23,7 +23,7 @@ require (
 	github.com/Masterminds/sprig/v3 v3.3.0
 	github.com/ahmetb/gen-crd-api-reference-docs v0.3.0
 	github.com/aliyun/aliyun-mns-go-sdk/v2 v2.0.2
-	github.com/andygrunwald/go-gerrit v0.0.0-20230325081502-da63a5c62d80
+	github.com/andygrunwald/go-gerrit v1.2.0
 	github.com/apache/openwhisk-client-go v0.0.0-20250309042127-fa7fa7e48863
 	github.com/apache/pulsar-client-go v0.21.0
 	github.com/argoproj/notifications-engine v0.5.0
