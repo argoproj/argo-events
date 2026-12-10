@@ -61,6 +61,9 @@ func (m *mockPulsarProducer) LastSequenceID() int64 {
 func (m *mockPulsarProducer) Flush() error {
 	return nil
 }
+func (m *mockPulsarProducer) FlushWithCtx(context.Context) error {
+	return nil
+}
 func (m *mockPulsarProducer) Close() {
 
 }
