@@ -19,7 +19,7 @@ jobs:
   validate:
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # renovate-config-validator silently accepts duplicate keys, but the hosted
       # app rejects the config and stops opening PRs.
       - name: Reject duplicate keys in renovate.json
@@ -35,7 +35,7 @@ jobs:
               return dict(pairs)
           json.load(open(sys.argv[1]), object_pairs_hook=hook)
           EOF
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
       # Unpinned on purpose: the hosted Renovate app runs the latest release, so
