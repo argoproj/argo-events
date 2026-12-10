@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	ali_mns "github.com/aliyun/aliyun-mns-go-sdk"
+	ali_mns "github.com/aliyun/aliyun-mns-go-sdk/v2"
 	aev1 "github.com/argoproj/argo-events/pkg/apis/events/v1alpha1"
 	"github.com/argoproj/argo-events/pkg/eventsources/common"
 	"github.com/argoproj/argo-events/pkg/eventsources/events"
@@ -48,7 +48,10 @@ func (el *EventListener) StartListening(ctx context.Context, dispatch func([]byt
 	if err != nil {
 		return err
 	}
-	queue := ali_mns.NewMNSQueue(el.MNSEventSource.Queue, *mnsClient, 50)
+	queue, err := ali_mns.NewMNSQueue(el.MNSEventSource.Queue, *mnsClient, 50)
+	if err != nil {
+		return fmt.Errorf("failed to create the MNS queue %s, %w", el.MNSEventSource.Queue, err)
+	}
 
 	respChan := make(chan ali_mns.MessageReceiveResponse)
 	errChan := make(chan error)
@@ -131,6 +134,9 @@ func (el *EventListener) createMnsClient(ctx context.Context) (*ali_mns.MNSClien
 		EndPoint:        el.MNSEventSource.Endpoint,
 	}
 
-	client := ali_mns.NewAliMNSClientWithConfig(conf)
+	client, err := ali_mns.NewAliMNSClientWithConfig(conf)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create the MNS client, %w", err)
+	}
 	return &client, nil
 }
