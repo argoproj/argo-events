@@ -28,16 +28,45 @@ import (
 	eventsv1alpha1 "github.com/argoproj/argo-events/pkg/client/listers/events/v1alpha1"
 	v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
+	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	watch "k8s.io/apimachinery/pkg/watch"
 	cache "k8s.io/client-go/tools/cache"
 )
 
 // SensorInformer provides access to a shared informer and lister for
-// Sensors.
+// Sensors. Prefer using the type-safe variant (see [TypedSensorInformer]).
 type SensorInformer interface {
 	Informer() cache.SharedIndexInformer
 	Lister() eventsv1alpha1.SensorLister
 }
+
+// TypedSensorInformer provides access to a shared informer and lister for
+// Sensors, including the type-safe TypedInformer variant.
+// It is a superset of SensorInformer.
+type TypedSensorInformer interface {
+	Informer() cache.SharedIndexInformer
+	TypedInformer() SensorIndexInformer
+	Lister() eventsv1alpha1.SensorLister
+}
+
+// SensorIndexInformer is a wrapper around the underlying [cache.SharedIndexInformer]
+// with type-safe variants of several methods.
+type SensorIndexInformer cache.TypedSharedIndexInformer[*apiseventsv1alpha1.Sensor]
+
+// SensorHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerFuncs] for Sensor.
+type SensorHandlerFuncs = cache.TypedResourceEventHandlerFuncs[*apiseventsv1alpha1.Sensor]
+
+// SensorDetailedHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerDetailedFuncs] for Sensor.
+type SensorDetailedHandlerFuncs = cache.TypedResourceEventHandlerDetailedFuncs[*apiseventsv1alpha1.Sensor]
+
+// SensorFilteringHandler is a specialization of [cache.TypedFilteringResourceEventHandler] for Sensor.
+type SensorFilteringHandler = cache.TypedFilteringResourceEventHandler[*apiseventsv1alpha1.Sensor]
+
+// SensorIndexers is a specialization of [cache.TypedIndexers] for Sensor.
+type SensorIndexers = cache.TypedIndexers[*apiseventsv1alpha1.Sensor]
+
+// DeletedSensor is a specialization of [cache.DeletedObject] for Sensor.
+type DeletedSensor = cache.DeletedObject[*apiseventsv1alpha1.Sensor]
 
 type sensorInformer struct {
 	factory          internalinterfaces.SharedInformerFactory
@@ -48,43 +77,132 @@ type sensorInformer struct {
 // NewSensorInformer constructs a new informer for Sensor type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedSensorInformer]).
 func NewSensorInformer(client versioned.Interface, namespace string, resyncPeriod time.Duration, indexers cache.Indexers) cache.SharedIndexInformer {
-	return NewFilteredSensorInformer(client, namespace, resyncPeriod, indexers, nil)
+	return NewSensorInformerWithOptions(client, namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers})
+}
+
+// NewTypedSensorInformer constructs a new informer for Sensor type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedSensorInformer(client versioned.Interface, namespace string, resyncPeriod time.Duration, indexers SensorIndexers) SensorIndexInformer {
+	return NewTypedSensorInformerWithOptions(client, namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers)})
 }
 
 // NewFilteredSensorInformer constructs a new informer for Sensor type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedFilteredSensorInformer]).
 func NewFilteredSensorInformer(client versioned.Interface, namespace string, resyncPeriod time.Duration, indexers cache.Indexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) cache.SharedIndexInformer {
-	return cache.NewSharedIndexInformer(
-		&cache.ListWatch{
-			ListFunc: func(options v1.ListOptions) (runtime.Object, error) {
+	return NewTypedSensorInformerWithOptions(client, namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers, TweakListOptions: tweakListOptions})
+}
+
+// NewTypedFilteredSensorInformer constructs a new informer for Sensor type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedFilteredSensorInformer(client versioned.Interface, namespace string, resyncPeriod time.Duration, indexers SensorIndexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) SensorIndexInformer {
+	return NewTypedSensorInformerWithOptions(client, namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers), TweakListOptions: tweakListOptions})
+}
+
+// NewSensorInformerWithOptions constructs a new informer for Sensor type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedSensorInformerWithOptions]).
+func NewSensorInformerWithOptions(client versioned.Interface, namespace string, options internalinterfaces.InformerOptions) cache.SharedIndexInformer {
+	return NewTypedSensorInformerWithOptions(client, namespace, options)
+}
+
+// NewTypedSensorInformerWithOptions constructs a new informer for Sensor type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedSensorInformerWithOptions(client versioned.Interface, namespace string, options internalinterfaces.InformerOptions) SensorIndexInformer {
+	gvr := schema.GroupVersionResource{Group: "argoproj.io", Version: "v1alpha1", Resource: "sensors"}
+	identifier := options.InformerName.WithResource(gvr)
+	tweakListOptions := options.TweakListOptions
+	return cache.NewTypedSharedIndexInformer[*apiseventsv1alpha1.Sensor](cache.NewSharedIndexInformerWithOptions(
+		cache.ToListWatcherWithWatchListSemantics(&cache.ListWatch{
+			ListFunc: func(opts v1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ArgoprojV1alpha1().Sensors(namespace).List(context.TODO(), options)
+				return client.ArgoprojV1alpha1().Sensors(namespace).List(context.Background(), opts)
 			},
-			WatchFunc: func(options v1.ListOptions) (watch.Interface, error) {
+			WatchFunc: func(opts v1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ArgoprojV1alpha1().Sensors(namespace).Watch(context.TODO(), options)
+				return client.ArgoprojV1alpha1().Sensors(namespace).Watch(context.Background(), opts)
 			},
-		},
+			ListWithContextFunc: func(ctx context.Context, opts v1.ListOptions) (runtime.Object, error) {
+				if tweakListOptions != nil {
+					tweakListOptions(&opts)
+				}
+				return client.ArgoprojV1alpha1().Sensors(namespace).List(ctx, opts)
+			},
+			WatchFuncWithContext: func(ctx context.Context, opts v1.ListOptions) (watch.Interface, error) {
+				if tweakListOptions != nil {
+					tweakListOptions(&opts)
+				}
+				return client.ArgoprojV1alpha1().Sensors(namespace).Watch(ctx, opts)
+			},
+		}, client),
 		&apiseventsv1alpha1.Sensor{},
-		resyncPeriod,
-		indexers,
-	)
+		cache.SharedIndexInformerOptions{
+			ResyncPeriod: options.ResyncPeriod,
+			Indexers:     options.Indexers,
+			Identifier:   identifier,
+		},
+	))
 }
 
 func (f *sensorInformer) defaultInformer(client versioned.Interface, resyncPeriod time.Duration) cache.SharedIndexInformer {
-	return NewFilteredSensorInformer(client, f.namespace, resyncPeriod, cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, f.tweakListOptions)
+	return NewTypedSensorInformerWithOptions(client, f.namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, InformerName: f.factory.InformerName(), TweakListOptions: f.tweakListOptions})
 }
 
 func (f *sensorInformer) Informer() cache.SharedIndexInformer {
-	return f.factory.InformerFor(&apiseventsv1alpha1.Sensor{}, f.defaultInformer)
+	return f.TypedInformer()
+}
+
+func (f *sensorInformer) TypedInformer() SensorIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apiseventsv1alpha1.Sensor](f.factory.InformerFor(&apiseventsv1alpha1.Sensor{}, f.defaultInformer))
 }
 
 func (f *sensorInformer) Lister() eventsv1alpha1.SensorLister {
 	return eventsv1alpha1.NewSensorLister(f.Informer().GetIndexer())
+}
+
+// ToTypedSensorInformer converts an untyped informer into a TypedSensorInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *Sensor. If that is not the case, calling type-safe methods of the returned
+// TypedSensorInformer leads to runtime panics. A safer alternative is to pass
+// around a TypedSensorInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToTypedSensorInformer(informer SensorInformer) TypedSensorInformer {
+	if informer, ok := informer.(TypedSensorInformer); ok {
+		return informer
+	}
+	return &sensorTypedInformerAdapter{informer}
+}
+
+type sensorTypedInformerAdapter struct {
+	SensorInformer
+}
+
+func (a *sensorTypedInformerAdapter) TypedInformer() SensorIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apiseventsv1alpha1.Sensor](a.Informer())
+}
+
+// ToSensorIndexInformer converts an untyped informer into a SensorIndexInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *Sensor. If that is not the case, calling type-safe methods of the returned
+// SensorIndexInformer leads to runtime panics. A safer alternative is to pass
+// around a SensorIndexInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToSensorIndexInformer(informer cache.SharedIndexInformer) SensorIndexInformer {
+	if informer, ok := informer.(SensorIndexInformer); ok {
+		return informer
+	}
+	return cache.NewTypedSharedIndexInformer[*apiseventsv1alpha1.Sensor](informer)
 }

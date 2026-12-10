@@ -92,6 +92,11 @@ func Start(eventsOpts ArgoEventsControllerOpts) {
 		}
 	}
 	restConfig := ctrl.GetConfigOrDie()
+	// controller-runtime v0.21 stopped setting a client-side rate limit
+	// (controller-runtime#3119). Keep the limits it used to apply, which both
+	// the manager's client and kubeClient below inherit.
+	restConfig.QPS = 20
+	restConfig.Burst = 30
 	mgr, err := ctrl.NewManager(restConfig, opts)
 	if err != nil {
 		logger.Fatalw("Unable to get a controller-runtime manager", zap.Error(err))

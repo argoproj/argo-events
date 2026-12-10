@@ -115,7 +115,10 @@ func (el *EventListener) StartListening(ctx context.Context, dispatch func([]byt
 	}
 
 	tweakListOptions := func(op *metav1.ListOptions) {
-		*op = *options
+		// Only set the label selector: the reflector fills in the other options
+		// (resourceVersion, timeouts and, with client-go's WatchListClient, the
+		// sendInitialEvents/bookmark fields it waits on), so they must not be overwritten.
+		op.LabelSelector = options.LabelSelector
 	}
 
 	log.Info("setting up informer factory...")
