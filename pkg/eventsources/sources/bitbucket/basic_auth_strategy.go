@@ -47,6 +47,6 @@ func NewBasicAuthStrategy(usernameSecret, passwordSecret *corev1.SecretKeySelect
 }
 
 // BitbucketClient implements the AuthStrategy interface.
-func (as *BasicAuthStrategy) BitbucketClient() *bitbucketv2.Client {
+func (as *BasicAuthStrategy) BitbucketClient() (*bitbucketv2.Client, error) {
 	return bitbucketv2.NewBasicAuth(as.username, as.password)
 }
