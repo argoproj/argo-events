@@ -40,6 +40,6 @@ func NewOAuthTokenAuthStrategy(oauthTokenSecret *corev1.SecretKeySelector) (*OAu
 }
 
 // BitbucketClient implements the AuthStrategy interface.
-func (as *OAuthTokenAuthStrategy) BitbucketClient() *bitbucketv2.Client {
+func (as *OAuthTokenAuthStrategy) BitbucketClient() (*bitbucketv2.Client, error) {
 	return bitbucketv2.NewOAuthbearerToken(as.token)
 }

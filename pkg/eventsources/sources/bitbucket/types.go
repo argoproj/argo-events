@@ -79,5 +79,5 @@ type WebhookSubscription struct {
 // AuthStrategy is implemented by the different Bitbucket auth strategies that are supported
 type AuthStrategy interface {
 	// BitbucketClient returns a bitbucket client initialized with the specific auth strategy
-	BitbucketClient() *bitbucketv2.Client
+	BitbucketClient() (*bitbucketv2.Client, error)
 }

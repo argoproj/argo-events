@@ -163,7 +163,10 @@ func (el *EventListener) StartListening(ctx context.Context, dispatch func([]byt
 		return fmt.Errorf("failed to get bitbucket auth strategy, %w", err)
 	}
 
-	router.client = authStrategy.BitbucketClient()
+	router.client, err = authStrategy.BitbucketClient()
+	if err != nil {
+		return fmt.Errorf("failed to create the bitbucket client, %w", err)
+	}
 
 	applyWebhooks := func() {
 		for _, repo := range bitbucketEventSource.GetBitbucketRepositories() {
