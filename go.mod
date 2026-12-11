@@ -44,7 +44,7 @@ require (
 	github.com/ghodss/yaml v1.0.1-0.20220118164431-d8423dcdf344
 	github.com/go-git/go-git/v5 v5.19.4
 	github.com/go-openapi/inflect v1.0.1
-	github.com/go-redis/redis/v8 v8.11.5
+	github.com/go-redis/redis/v9 v9.24.1
 	github.com/go-resty/resty/v2 v2.17.2
 	github.com/go-swagger/go-swagger v0.36.8
 	github.com/gobwas/glob v1.1.0
