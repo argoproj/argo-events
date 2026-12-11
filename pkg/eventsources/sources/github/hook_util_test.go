@@ -3,7 +3,7 @@ package github
 import (
 	"testing"
 
-	gh "github.com/google/go-github/v50/github"
+	gh "github.com/google/go-github/v93/github"
 	"github.com/stretchr/testify/assert"
 )
 
