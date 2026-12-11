@@ -4715,6 +4715,72 @@ Kubernetes core/v1.SecurityContext </a> </em>
 
 </tr>
 
+<tr>
+
+<td>
+
+<code>livenessProbe</code></br> <em>
+<a href="https://v1-18.docs.kubernetes.io/docs/reference/generated/kubernetes-api/v1.18/#probe-v1-core">
+Kubernetes core/v1.Probe </a> </em>
+</td>
+
+<td>
+
+<em>(Optional)</em>
+<p>
+
+LivenessProbe of the main container. Exec probes are ignored and host
+fields are cleared.
+</p>
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+<code>readinessProbe</code></br> <em>
+<a href="https://v1-18.docs.kubernetes.io/docs/reference/generated/kubernetes-api/v1.18/#probe-v1-core">
+Kubernetes core/v1.Probe </a> </em>
+</td>
+
+<td>
+
+<em>(Optional)</em>
+<p>
+
+ReadinessProbe of the main container. Exec probes are ignored and host
+fields are cleared.
+</p>
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+<code>startupProbe</code></br> <em>
+<a href="https://v1-18.docs.kubernetes.io/docs/reference/generated/kubernetes-api/v1.18/#probe-v1-core">
+Kubernetes core/v1.Probe </a> </em>
+</td>
+
+<td>
+
+<em>(Optional)</em>
+<p>
+
+StartupProbe of the main container. Exec probes are ignored and host
+fields are cleared.
+</p>
+
+</td>
+
+</tr>
+
 </tbody>
 
 </table>
