@@ -18,7 +18,7 @@ package github
 import (
 	"net/http"
 
-	"github.com/google/go-github/v50/github"
+	"github.com/google/go-github/v93/github"
 
 	"github.com/argoproj/argo-events/pkg/apis/events/v1alpha1"
 	"github.com/argoproj/argo-events/pkg/eventsources/common/webhook"
