@@ -28,16 +28,45 @@ import (
 	eventsv1alpha1 "github.com/argoproj/argo-events/pkg/client/listers/events/v1alpha1"
 	v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
+	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	watch "k8s.io/apimachinery/pkg/watch"
 	cache "k8s.io/client-go/tools/cache"
 )
 
 // EventSourceInformer provides access to a shared informer and lister for
-// EventSources.
+// EventSources. Prefer using the type-safe variant (see [TypedEventSourceInformer]).
 type EventSourceInformer interface {
 	Informer() cache.SharedIndexInformer
 	Lister() eventsv1alpha1.EventSourceLister
 }
+
+// TypedEventSourceInformer provides access to a shared informer and lister for
+// EventSources, including the type-safe TypedInformer variant.
+// It is a superset of EventSourceInformer.
+type TypedEventSourceInformer interface {
+	Informer() cache.SharedIndexInformer
+	TypedInformer() EventSourceIndexInformer
+	Lister() eventsv1alpha1.EventSourceLister
+}
+
+// EventSourceIndexInformer is a wrapper around the underlying [cache.SharedIndexInformer]
+// with type-safe variants of several methods.
+type EventSourceIndexInformer cache.TypedSharedIndexInformer[*apiseventsv1alpha1.EventSource]
+
+// EventSourceHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerFuncs] for EventSource.
+type EventSourceHandlerFuncs = cache.TypedResourceEventHandlerFuncs[*apiseventsv1alpha1.EventSource]
+
+// EventSourceDetailedHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerDetailedFuncs] for EventSource.
+type EventSourceDetailedHandlerFuncs = cache.TypedResourceEventHandlerDetailedFuncs[*apiseventsv1alpha1.EventSource]
+
+// EventSourceFilteringHandler is a specialization of [cache.TypedFilteringResourceEventHandler] for EventSource.
+type EventSourceFilteringHandler = cache.TypedFilteringResourceEventHandler[*apiseventsv1alpha1.EventSource]
+
+// EventSourceIndexers is a specialization of [cache.TypedIndexers] for EventSource.
+type EventSourceIndexers = cache.TypedIndexers[*apiseventsv1alpha1.EventSource]
+
+// DeletedEventSource is a specialization of [cache.DeletedObject] for EventSource.
+type DeletedEventSource = cache.DeletedObject[*apiseventsv1alpha1.EventSource]
 
 type eventSourceInformer struct {
 	factory          internalinterfaces.SharedInformerFactory
@@ -48,43 +77,132 @@ type eventSourceInformer struct {
 // NewEventSourceInformer constructs a new informer for EventSource type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedEventSourceInformer]).
 func NewEventSourceInformer(client versioned.Interface, namespace string, resyncPeriod time.Duration, indexers cache.Indexers) cache.SharedIndexInformer {
-	return NewFilteredEventSourceInformer(client, namespace, resyncPeriod, indexers, nil)
+	return NewEventSourceInformerWithOptions(client, namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers})
+}
+
+// NewTypedEventSourceInformer constructs a new informer for EventSource type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedEventSourceInformer(client versioned.Interface, namespace string, resyncPeriod time.Duration, indexers EventSourceIndexers) EventSourceIndexInformer {
+	return NewTypedEventSourceInformerWithOptions(client, namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers)})
 }
 
 // NewFilteredEventSourceInformer constructs a new informer for EventSource type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedFilteredEventSourceInformer]).
 func NewFilteredEventSourceInformer(client versioned.Interface, namespace string, resyncPeriod time.Duration, indexers cache.Indexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) cache.SharedIndexInformer {
-	return cache.NewSharedIndexInformer(
-		&cache.ListWatch{
-			ListFunc: func(options v1.ListOptions) (runtime.Object, error) {
+	return NewTypedEventSourceInformerWithOptions(client, namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers, TweakListOptions: tweakListOptions})
+}
+
+// NewTypedFilteredEventSourceInformer constructs a new informer for EventSource type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedFilteredEventSourceInformer(client versioned.Interface, namespace string, resyncPeriod time.Duration, indexers EventSourceIndexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) EventSourceIndexInformer {
+	return NewTypedEventSourceInformerWithOptions(client, namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers), TweakListOptions: tweakListOptions})
+}
+
+// NewEventSourceInformerWithOptions constructs a new informer for EventSource type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedEventSourceInformerWithOptions]).
+func NewEventSourceInformerWithOptions(client versioned.Interface, namespace string, options internalinterfaces.InformerOptions) cache.SharedIndexInformer {
+	return NewTypedEventSourceInformerWithOptions(client, namespace, options)
+}
+
+// NewTypedEventSourceInformerWithOptions constructs a new informer for EventSource type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedEventSourceInformerWithOptions(client versioned.Interface, namespace string, options internalinterfaces.InformerOptions) EventSourceIndexInformer {
+	gvr := schema.GroupVersionResource{Group: "argoproj.io", Version: "v1alpha1", Resource: "eventsources"}
+	identifier := options.InformerName.WithResource(gvr)
+	tweakListOptions := options.TweakListOptions
+	return cache.NewTypedSharedIndexInformer[*apiseventsv1alpha1.EventSource](cache.NewSharedIndexInformerWithOptions(
+		cache.ToListWatcherWithWatchListSemantics(&cache.ListWatch{
+			ListFunc: func(opts v1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ArgoprojV1alpha1().EventSources(namespace).List(context.TODO(), options)
+				return client.ArgoprojV1alpha1().EventSources(namespace).List(context.Background(), opts)
 			},
-			WatchFunc: func(options v1.ListOptions) (watch.Interface, error) {
+			WatchFunc: func(opts v1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.ArgoprojV1alpha1().EventSources(namespace).Watch(context.TODO(), options)
+				return client.ArgoprojV1alpha1().EventSources(namespace).Watch(context.Background(), opts)
 			},
-		},
+			ListWithContextFunc: func(ctx context.Context, opts v1.ListOptions) (runtime.Object, error) {
+				if tweakListOptions != nil {
+					tweakListOptions(&opts)
+				}
+				return client.ArgoprojV1alpha1().EventSources(namespace).List(ctx, opts)
+			},
+			WatchFuncWithContext: func(ctx context.Context, opts v1.ListOptions) (watch.Interface, error) {
+				if tweakListOptions != nil {
+					tweakListOptions(&opts)
+				}
+				return client.ArgoprojV1alpha1().EventSources(namespace).Watch(ctx, opts)
+			},
+		}, client),
 		&apiseventsv1alpha1.EventSource{},
-		resyncPeriod,
-		indexers,
-	)
+		cache.SharedIndexInformerOptions{
+			ResyncPeriod: options.ResyncPeriod,
+			Indexers:     options.Indexers,
+			Identifier:   identifier,
+		},
+	))
 }
 
 func (f *eventSourceInformer) defaultInformer(client versioned.Interface, resyncPeriod time.Duration) cache.SharedIndexInformer {
-	return NewFilteredEventSourceInformer(client, f.namespace, resyncPeriod, cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, f.tweakListOptions)
+	return NewTypedEventSourceInformerWithOptions(client, f.namespace, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, InformerName: f.factory.InformerName(), TweakListOptions: f.tweakListOptions})
 }
 
 func (f *eventSourceInformer) Informer() cache.SharedIndexInformer {
-	return f.factory.InformerFor(&apiseventsv1alpha1.EventSource{}, f.defaultInformer)
+	return f.TypedInformer()
+}
+
+func (f *eventSourceInformer) TypedInformer() EventSourceIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apiseventsv1alpha1.EventSource](f.factory.InformerFor(&apiseventsv1alpha1.EventSource{}, f.defaultInformer))
 }
 
 func (f *eventSourceInformer) Lister() eventsv1alpha1.EventSourceLister {
 	return eventsv1alpha1.NewEventSourceLister(f.Informer().GetIndexer())
+}
+
+// ToTypedEventSourceInformer converts an untyped informer into a TypedEventSourceInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *EventSource. If that is not the case, calling type-safe methods of the returned
+// TypedEventSourceInformer leads to runtime panics. A safer alternative is to pass
+// around a TypedEventSourceInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToTypedEventSourceInformer(informer EventSourceInformer) TypedEventSourceInformer {
+	if informer, ok := informer.(TypedEventSourceInformer); ok {
+		return informer
+	}
+	return &eventSourceTypedInformerAdapter{informer}
+}
+
+type eventSourceTypedInformerAdapter struct {
+	EventSourceInformer
+}
+
+func (a *eventSourceTypedInformerAdapter) TypedInformer() EventSourceIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apiseventsv1alpha1.EventSource](a.Informer())
+}
+
+// ToEventSourceIndexInformer converts an untyped informer into a EventSourceIndexInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *EventSource. If that is not the case, calling type-safe methods of the returned
+// EventSourceIndexInformer leads to runtime panics. A safer alternative is to pass
+// around a EventSourceIndexInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToEventSourceIndexInformer(informer cache.SharedIndexInformer) EventSourceIndexInformer {
+	if informer, ok := informer.(EventSourceIndexInformer); ok {
+		return informer
+	}
+	return cache.NewTypedSharedIndexInformer[*apiseventsv1alpha1.EventSource](informer)
 }
