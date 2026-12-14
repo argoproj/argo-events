@@ -1,5 +1,34 @@
 # Changelog
 
+## v1.9.14 (2026-12-14)
+
+ * [e712403c](https://github.com/argoproj/argo-events/commit/e712403c591d698f1b87d471e025e13ee56337ae) Update manifests to v1.9.14
+ * [2b3bc429](https://github.com/argoproj/argo-events/commit/2b3bc429fd1be4ae3d1f6c98a44d67c8c2d40ddb) chore(deps): update module golang.org/x/net to v0.64.0 [security] (release-1.9) (#4402)
+ * [7917302e](https://github.com/argoproj/argo-events/commit/7917302e94bab9ed1a6d2bc34c09c0f679fb6d64) fix(deps): switch to github.com/expr-lang/expr (CVE-2025-29786, CVE-2025-68156) (cherry-pick #4371 for 1.9) (#4380)
+ * [99ef3f7b](https://github.com/argoproj/argo-events/commit/99ef3f7b95239a7874800c906d853ddebc035f3f) chore(deps): update dependency argoproj/argo-workflows to v4 (master) (cherry-pick #4374 for 1.9) (#4377)
+ * [489a4256](https://github.com/argoproj/argo-events/commit/489a42565b8a6689a8071c22603a227dc6e3efac) chore(deps): update module github.com/tidwall/gjson to v1.21.3 (release-1.9) (#4376)
+ * [4bc50ff1](https://github.com/argoproj/argo-events/commit/4bc50ff1fe015e7da5b3c531520f89aea28bf2f0) chore(deps): update github.com/ghodss/yaml digest to d8423dc (release-1.9) (#4355)
+ * [212f43d6](https://github.com/argoproj/argo-events/commit/212f43d6bbb2fa0e0213d05e6619dbd6e061ec4d) chore(deps): update github.com/knetic/govaluate digest to 7625b7f (release-1.9) (#4356)
+ * [5b355948](https://github.com/argoproj/argo-events/commit/5b355948f9038b448fba4ead8d5f387fa1f37f75) chore(deps): update github.com/nats-io/graft digest to f9e6710 (release-1.9) (#4357)
+ * [80b9274a](https://github.com/argoproj/argo-events/commit/80b9274a56a379ef5cc6044aebb5f089a6e522eb) chore(deps): update k8s.io/gengo digest to 14b0fe4 (release-1.9) (#4358)
+ * [9d3b846d](https://github.com/argoproj/argo-events/commit/9d3b846d1263c2d4bb4e2e917d7e329faec9f7b7) chore(deps): update k8s.io/utils digest to 0fdc4ec (release-1.9) (#4360)
+ * [36d546ed](https://github.com/argoproj/argo-events/commit/36d546ed7b73ef37eae8493734f39549bb841e77) chore(deps): update module github.com/go-git/go-git/v5 to v5.19.4 (release-1.9) (#4361)
+ * [6412ebc5](https://github.com/argoproj/argo-events/commit/6412ebc51bf8aa511ce632748b2d36fcb85e56ff) chore(deps): update module github.com/pkg/sftp to v1.13.13 (release-1.9) (#4362)
+ * [9b2933e9](https://github.com/argoproj/argo-events/commit/9b2933e9fb3feb75002718fc79785a43bdf68d4d) chore(deps): update module github.com/tidwall/sjson to v1.2.12 (release-1.9) (#4363)
+ * [f43941dd](https://github.com/argoproj/argo-events/commit/f43941ddfe663fce1731f2b6a72e5930c1a82d71) chore(deps): update module google.golang.org/grpc to v1.85.1 (release-1.9) (#4365)
+ * [77733a59](https://github.com/argoproj/argo-events/commit/77733a5921a217c00320a82763357cf825fed68b) chore(deps): update github.com/adalogics/go-fuzz-headers digest to e8a1dd7 (release-1.9) (#4351)
+ * [4d6c95ec](https://github.com/argoproj/argo-events/commit/4d6c95ecc5c766d1a56e51e5da222248941cf1ec) chore(deps): update github.com/apache/openwhisk-client-go digest to fa7fa7e (release-1.9) (#4352)
+ * [4c80e9bf](https://github.com/argoproj/argo-events/commit/4c80e9bf80612ca01821b3b6e92c0c1bb509e883) chore(deps): update github.com/blushft/go-diagrams digest to d91ac4c (release-1.9) (#4353)
+ * [7a53fb94](https://github.com/argoproj/argo-events/commit/7a53fb94b9b4ed538c8788623c409102c9948bcf) chore(deps): update github.com/gfleury/go-bitbucket-v1 digest to df385ef (release-1.9) (#4354)
+ * [38e9d6f9](https://github.com/argoproj/argo-events/commit/38e9d6f921933d529f6aaf99c33b4435e9577b5b) chore(deps): update module github.com/valyala/fasthttp to v1.70.0 [security] (release-1.9) (#4325)
+ * [ac058d2e](https://github.com/argoproj/argo-events/commit/ac058d2e4cfe0a442815e2ddbc2388294e23e589) chore(deps): update module github.com/andybalholm/brotli to v1.2.7 [security] (release-1.9) (#4324)
+
+### Contributors
+
+ * Alan Clucas
+ * argo-cd-cherry-pick-bot[bot]
+ * renovate[bot]
+
 ## v1.9.13 (2026-12-04)
 
  * [b5d8bfb1](https://github.com/argoproj/argo-events/commit/b5d8bfb11e85cf27e0abcfffa3bf2426a0033016) Update manifests to v1.9.13
