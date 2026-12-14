@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 set -o errexit
 set -o nounset
@@ -22,6 +22,9 @@ curl -Ls https://raw.githubusercontent.com/kubernetes/kubernetes/release-1.37/ap
 
 go run ./hack/gen-openapi-spec/main.go ${VERSION} ${k8s_swagger} ${kubeified_swagger}
 
-swagger flatten --with-flatten minimal ${kubeified_swagger} -o ${output}
+# Call the binary just installed directly: GOPATH/bin may not be on PATH.
+swagger="$(go env GOPATH)/bin/swagger"
 
-swagger validate ${output}
+${swagger} flatten --with-flatten minimal ${kubeified_swagger} -o ${output}
+
+${swagger} validate ${output}

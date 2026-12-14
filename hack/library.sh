@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 readonly REPO_ROOT="$(git rev-parse --show-toplevel)"
 
@@ -28,6 +28,9 @@ function warning() {
 }
 
 function make_fake_paths() {
+  # Keep the real module cache. Otherwise a Go toolchain download lands in the
+  # fake GOPATH, where its read-only files make the cleanup trap fail.
+  export GOMODCACHE="$(go env GOMODCACHE)"
   FAKE_GOPATH="$(mktemp -d)"
   trap 'rm -rf ${FAKE_GOPATH}' EXIT
   FAKE_REPOPATH="${FAKE_GOPATH}/src/github.com/argoproj/argo-events"
