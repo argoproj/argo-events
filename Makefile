@@ -1,4 +1,4 @@
-SHELL:=/bin/bash
+SHELL:=/usr/bin/env bash
 
 PACKAGE=github.com/argoproj/argo-events
 CURRENT_DIR=$(shell pwd)

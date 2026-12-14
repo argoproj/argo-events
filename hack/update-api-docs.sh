@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 set -o errexit
 set -o nounset
@@ -60,7 +60,8 @@ install-pandoc() {
   echo "Downloading $BINARY_URL"
 
   tmp=$(mktemp -d)
-  trap 'rm -rf ${tmp}' EXIT
+  # This replaces the trap set by make_fake_paths, so remove its directory too.
+  trap 'rm -rf ${tmp} ${FAKE_GOPATH}' EXIT
 
   curl -sL -o ${tmp}/${BINARY_NAME} $BINARY_URL
   if [[ "$BINARY_NAME" =~ .zip$ ]]; then
