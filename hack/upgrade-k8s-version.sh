@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env bash
 
 #
 # This script is used to upgrade k8s dependencies version in go.mod.
