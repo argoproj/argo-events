@@ -84,7 +84,7 @@ require (
 	github.com/tidwall/sjson v1.2.12
 	github.com/xdg-go/scram v1.4.1
 	github.com/yuin/gopher-lua v1.1.2
-	gitlab.com/gitlab-org/api/client-go v1.46.0
+	gitlab.com/gitlab-org/api/client-go/v3 v3.65.0
 	go.uber.org/ratelimit v0.3.1
 	go.uber.org/zap v1.28.0
 	go.yaml.in/yaml/v4 v4.0.0

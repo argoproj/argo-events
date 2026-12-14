@@ -1,7 +1,7 @@
 package gitlab
 
 import (
-	gitlab "gitlab.com/gitlab-org/api/client-go"
+	gitlab "gitlab.com/gitlab-org/api/client-go/v3"
 )
 
 func getProjectHook(hooks []*gitlab.ProjectHook, url string) *gitlab.ProjectHook {
