@@ -22,7 +22,7 @@ import (
 	"fmt"
 	"time"
 
-	"go.yaml.in/yaml/v3"
+	"go.yaml.in/yaml/v4"
 
 	amqplib "github.com/rabbitmq/amqp091-go"
 	"go.uber.org/zap"
