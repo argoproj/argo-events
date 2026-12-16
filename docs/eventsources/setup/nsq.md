@@ -87,13 +87,17 @@ NSQ event-source is available [here](../../APIs.md#argoproj.io/v1alpha1.NSQEvent
             app: nsq
             component: nsqadmin
         ---
-        apiVersion: apps/v1beta1
+        apiVersion: apps/v1
         kind: StatefulSet
         metadata:
           name: nsqlookupd
         spec:
           serviceName: "nsqlookupd"
           replicas: 1
+          selector:
+            matchLabels:
+              app: nsq
+              component: nsqlookupd
           updateStrategy:
             type: RollingUpdate
           template:
@@ -129,7 +133,7 @@ NSQ event-source is available [here](../../APIs.md#argoproj.io/v1alpha1.NSQEvent
                     - /nsqlookupd
               terminationGracePeriodSeconds: 5
         ---
-        apiVersion: apps/v1beta1
+        apiVersion: apps/v1
         kind: Deployment
         metadata:
           name: nsqd
@@ -189,12 +193,16 @@ NSQ event-source is available [here](../../APIs.md#argoproj.io/v1alpha1.NSQEvent
                 - name: datadir
                   emptyDir: {}
         ---
-        apiVersion: extensions/v1beta1
+        apiVersion: apps/v1
         kind: Deployment
         metadata:
           name: nsqadmin
         spec:
           replicas: 1
+          selector:
+            matchLabels:
+              app: nsq
+              component: nsqadmin
           template:
             metadata:
               labels:
