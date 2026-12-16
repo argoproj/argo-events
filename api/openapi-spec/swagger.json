@@ -1560,6 +1560,13 @@
             "$ref": "#/definitions/io.argoproj.events.v1alpha1.HDFSEventSource"
           }
         },
+        "jira": {
+          "description": "Jira event sources",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/io.argoproj.events.v1alpha1.JiraEventSource"
+          }
+        },
         "kafka": {
           "description": "Kafka event sources",
           "type": "object",
@@ -2432,6 +2439,38 @@
         "url": {
           "description": "JetStream (Nats) URL",
           "type": "string"
+        }
+      }
+    },
+    "io.argoproj.events.v1alpha1.JiraEventSource": {
+      "description": "JiraEventSource refers to event-source for Jira webhook events",
+      "type": "object",
+      "properties": {
+        "events": {
+          "description": "Events is a list of Jira webhook event names (the \"webhookEvent\" field of the payload) to accept, e.g. \"jira:issue_created\". Other events are acknowledged and dropped. Empty accepts all events.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "filter": {
+          "description": "Filter",
+          "$ref": "#/definitions/io.argoproj.events.v1alpha1.EventSourceFilter"
+        },
+        "metadata": {
+          "description": "Metadata holds the user defined metadata which will passed along the event payload.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "webhook": {
+          "description": "Webhook holds configuration to run a http server",
+          "$ref": "#/definitions/io.argoproj.events.v1alpha1.WebhookContext"
+        },
+        "webhookSecret": {
+          "description": "WebhookSecret refers to K8s secret containing the Jira webhook secret. When set, requests must carry a valid HMAC signature in the X-Hub-Signature header. Refer https://developer.atlassian.com/cloud/jira/platform/webhooks/#secure-admin-webhooks",
+          "$ref": "#/definitions/io.k8s.api.core.v1.SecretKeySelector"
         }
       }
     },

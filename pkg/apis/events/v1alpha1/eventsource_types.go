@@ -111,6 +111,8 @@ type EventSourceSpec struct {
 	// RevisionHistoryLimit specifies how many old deployment revisions to retain
 	// +optional
 	RevisionHistoryLimit *int32 `json:"revisionHistoryLimit,omitempty" protobuf:"varint,37,opt,name=revisionHistoryLimit"`
+	// Jira event sources
+	Jira map[string]JiraEventSource `json:"jira,omitempty" protobuf:"bytes,38,rep,name=jira"`
 }
 
 func (e EventSourceSpec) GetReplicas() int32 {
@@ -748,6 +750,27 @@ type GerritEventSource struct {
 
 func (g GerritEventSource) NeedToCreateHooks() bool {
 	return g.Auth != nil && g.Webhook != nil && g.Webhook.URL != ""
+}
+
+// JiraEventSource refers to event-source for Jira webhook events
+type JiraEventSource struct {
+	// Webhook holds configuration to run a http server
+	Webhook *WebhookContext `json:"webhook,omitempty" protobuf:"bytes,1,opt,name=webhook"`
+	// WebhookSecret refers to K8s secret containing the Jira webhook secret.
+	// When set, requests must carry a valid HMAC signature in the X-Hub-Signature header.
+	// Refer https://developer.atlassian.com/cloud/jira/platform/webhooks/#secure-admin-webhooks
+	// +optional
+	WebhookSecret *corev1.SecretKeySelector `json:"webhookSecret,omitempty" protobuf:"bytes,2,opt,name=webhookSecret"`
+	// Events is a list of Jira webhook event names (the "webhookEvent" field of the payload) to accept,
+	// e.g. "jira:issue_created". Other events are acknowledged and dropped. Empty accepts all events.
+	// +optional
+	Events []string `json:"events,omitempty" protobuf:"bytes,3,rep,name=events"`
+	// Metadata holds the user defined metadata which will passed along the event payload.
+	// +optional
+	Metadata map[string]string `json:"metadata,omitempty" protobuf:"bytes,4,rep,name=metadata"`
+	// Filter
+	// +optional
+	Filter *EventSourceFilter `json:"filter,omitempty" protobuf:"bytes,5,opt,name=filter"`
 }
 
 type OwnedRepositories struct {

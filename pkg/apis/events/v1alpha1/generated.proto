@@ -1190,6 +1190,9 @@ message EventSourceSpec {
   // RevisionHistoryLimit specifies how many old deployment revisions to retain
   // +optional
   optional int32 revisionHistoryLimit = 37;
+
+  // Jira event sources
+  map<string, JiraEventSource> jira = 38;
 }
 
 // EventSourceStatus holds the status of the event-source resource
@@ -1732,6 +1735,31 @@ message JetStreamConfig {
   // SSL/TLS settings for the NATS client
   // +optional
   optional TLSConfig tls = 4;
+}
+
+// JiraEventSource refers to event-source for Jira webhook events
+message JiraEventSource {
+  // Webhook holds configuration to run a http server
+  optional WebhookContext webhook = 1;
+
+  // WebhookSecret refers to K8s secret containing the Jira webhook secret.
+  // When set, requests must carry a valid HMAC signature in the X-Hub-Signature header.
+  // Refer https://developer.atlassian.com/cloud/jira/platform/webhooks/#secure-admin-webhooks
+  // +optional
+  optional .k8s.io.api.core.v1.SecretKeySelector webhookSecret = 2;
+
+  // Events is a list of Jira webhook event names (the "webhookEvent" field of the payload) to accept,
+  // e.g. "jira:issue_created". Other events are acknowledged and dropped. Empty accepts all events.
+  // +optional
+  repeated string events = 3;
+
+  // Metadata holds the user defined metadata which will passed along the event payload.
+  // +optional
+  map<string, string> metadata = 4;
+
+  // Filter
+  // +optional
+  optional EventSourceFilter filter = 5;
 }
 
 // K8SResource represent arbitrary structured data.

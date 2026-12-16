@@ -7610,6 +7610,27 @@ retain
 
 </tr>
 
+<tr>
+
+<td>
+
+<code>jira</code></br> <em>
+<a href="#argoproj.io/v1alpha1.JiraEventSource">
+map\[string\]github.com/argoproj/argo-events/pkg/apis/events/v1alpha1.JiraEventSource
+</a> </em>
+</td>
+
+<td>
+
+<p>
+
+Jira event sources
+</p>
+
+</td>
+
+</tr>
+
 </table>
 
 </td>
@@ -7658,6 +7679,7 @@ EventSourceFilter
 <a href="#argoproj.io/v1alpha1.GithubEventSource">GithubEventSource</a>,
 <a href="#argoproj.io/v1alpha1.GitlabEventSource">GitlabEventSource</a>,
 <a href="#argoproj.io/v1alpha1.HDFSEventSource">HDFSEventSource</a>,
+<a href="#argoproj.io/v1alpha1.JiraEventSource">JiraEventSource</a>,
 <a href="#argoproj.io/v1alpha1.KafkaEventSource">KafkaEventSource</a>,
 <a href="#argoproj.io/v1alpha1.MNSEventSource">MNSEventSource</a>,
 <a href="#argoproj.io/v1alpha1.MQTTEventSource">MQTTEventSource</a>,
@@ -8521,6 +8543,27 @@ MNS event sources
 
 RevisionHistoryLimit specifies how many old deployment revisions to
 retain
+</p>
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+<code>jira</code></br> <em>
+<a href="#argoproj.io/v1alpha1.JiraEventSource">
+map\[string\]github.com/argoproj/argo-events/pkg/apis/events/v1alpha1.JiraEventSource
+</a> </em>
+</td>
+
+<td>
+
+<p>
+
+Jira event sources
 </p>
 
 </td>
@@ -11809,6 +11852,158 @@ TLSConfig </a> </em>
 <p>
 
 SSL/TLS settings for the NATS client
+</p>
+
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+<h3 id="argoproj.io/v1alpha1.JiraEventSource">
+
+JiraEventSource
+</h3>
+
+<p>
+
+(<em>Appears on:</em>
+<a href="#argoproj.io/v1alpha1.EventSourceSpec">EventSourceSpec</a>)
+</p>
+
+<p>
+
+<p>
+
+JiraEventSource refers to event-source for Jira webhook events
+</p>
+
+</p>
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>
+
+Field
+</th>
+
+<th>
+
+Description
+</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr>
+
+<td>
+
+<code>webhook</code></br> <em>
+<a href="#argoproj.io/v1alpha1.WebhookContext"> WebhookContext </a>
+</em>
+</td>
+
+<td>
+
+<p>
+
+Webhook holds configuration to run a http server
+</p>
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+<code>webhookSecret</code></br> <em>
+<a href="https://v1-18.docs.kubernetes.io/docs/reference/generated/kubernetes-api/v1.18/#secretkeyselector-v1-core">
+Kubernetes core/v1.SecretKeySelector </a> </em>
+</td>
+
+<td>
+
+<em>(Optional)</em>
+<p>
+
+WebhookSecret refers to K8s secret containing the Jira webhook secret.
+When set, requests must carry a valid HMAC signature in the
+X-Hub-Signature header. Refer
+<a href="https://developer.atlassian.com/cloud/jira/platform/webhooks/#secure-admin-webhooks">https://developer.atlassian.com/cloud/jira/platform/webhooks/#secure-admin-webhooks</a>
+</p>
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+<code>events</code></br> <em> \[\]string </em>
+</td>
+
+<td>
+
+<em>(Optional)</em>
+<p>
+
+Events is a list of Jira webhook event names (the “webhookEvent” field
+of the payload) to accept, e.g. “jira:issue_created”. Other events are
+acknowledged and dropped. Empty accepts all events.
+</p>
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+<code>metadata</code></br> <em> map\[string\]string </em>
+</td>
+
+<td>
+
+<em>(Optional)</em>
+<p>
+
+Metadata holds the user defined metadata which will passed along the
+event payload.
+</p>
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+<code>filter</code></br> <em>
+<a href="#argoproj.io/v1alpha1.EventSourceFilter"> EventSourceFilter
+</a> </em>
+</td>
+
+<td>
+
+<em>(Optional)</em>
+<p>
+
+Filter
 </p>
 
 </td>
@@ -22546,6 +22741,7 @@ WebhookContext
 <a href="#argoproj.io/v1alpha1.GerritEventSource">GerritEventSource</a>,
 <a href="#argoproj.io/v1alpha1.GithubEventSource">GithubEventSource</a>,
 <a href="#argoproj.io/v1alpha1.GitlabEventSource">GitlabEventSource</a>,
+<a href="#argoproj.io/v1alpha1.JiraEventSource">JiraEventSource</a>,
 <a href="#argoproj.io/v1alpha1.SNSEventSource">SNSEventSource</a>,
 <a href="#argoproj.io/v1alpha1.SlackEventSource">SlackEventSource</a>,
 <a href="#argoproj.io/v1alpha1.StorageGridEventSource">StorageGridEventSource</a>,

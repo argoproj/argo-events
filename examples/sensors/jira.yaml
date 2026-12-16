@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Sensor
+metadata:
+  name: jira
+spec:
+  dependencies:
+    - name: test-dep
+      eventSourceName: jira
+      eventName: example
+      filters:
+        data:
+          # Type of Jira event that triggered the delivery: [jira:issue_created, jira:issue_updated, comment_created, ...]
+          # https://developer.atlassian.com/cloud/jira/platform/webhooks/#registering-events-for-a-webhook
+          - path: body.webhookEvent
+            type: string
+            value:
+              - jira:issue_created
+              - jira:issue_updated
+  triggers:
+    - template:
+        name: log-trigger
+        log: {}
