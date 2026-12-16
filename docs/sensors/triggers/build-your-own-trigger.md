@@ -92,6 +92,18 @@ The most important fields are,
 
 1. `payload`: Payload to send to the trigger server. Read more on payload [here](https://argoproj.github.io/argo-events/sensors/triggers/http-trigger/#request-payload).
 
+1. `secure`: Connect to the trigger server over TLS.
+
+1. `certSecret`: An optional reference to a secret key holding the CA certificate that signed the trigger server's
+   certificate. Without it, the server's certificate must be signed by a public CA.
+
+1. `authToken`: An optional reference to a secret key holding a token used to authenticate with the trigger
+   server. When set, the token is sent on every request as gRPC metadata in the form `Bearer <token>`.
+   Enable `secure` to protect the token in transit. The token is read from the mounted secret on every
+   request, so a rotated token is used once Kubernetes updates the mount, without restarting the sensor.
+
+1. `authHeader`: The gRPC metadata header used to send the `authToken`. Defaults to `authorization` when not set.
+
 The complete spec for the custom trigger is available [here](../../APIs.md#argoproj.io/v1alpha1.CustomTrigger).
 
 ## Custom Trigger in Action
