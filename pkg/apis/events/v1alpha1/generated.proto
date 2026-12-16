@@ -745,6 +745,18 @@ message Container {
 
   // +optional
   repeated .k8s.io.api.core.v1.EnvFromSource envFrom = 6;
+
+  // LivenessProbe of the main container. Exec probes are ignored and host fields are cleared.
+  // +optional
+  optional .k8s.io.api.core.v1.Probe livenessProbe = 7;
+
+  // ReadinessProbe of the main container. Exec probes are ignored and host fields are cleared.
+  // +optional
+  optional .k8s.io.api.core.v1.Probe readinessProbe = 8;
+
+  // StartupProbe of the main container. Exec probes are ignored and host fields are cleared.
+  // +optional
+  optional .k8s.io.api.core.v1.Probe startupProbe = 9;
 }
 
 // ContainerTemplate defines customized spec for a container

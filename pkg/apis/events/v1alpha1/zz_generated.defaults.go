@@ -51,6 +51,30 @@ func SetObjectDefaults_EventSource(in *EventSource) {
 					}
 				}
 			}
+			if in.Spec.Template.Container.LivenessProbe != nil {
+				if in.Spec.Template.Container.LivenessProbe.ProbeHandler.GRPC != nil {
+					if in.Spec.Template.Container.LivenessProbe.ProbeHandler.GRPC.Service == nil {
+						var ptrVar1 string = ""
+						in.Spec.Template.Container.LivenessProbe.ProbeHandler.GRPC.Service = &ptrVar1
+					}
+				}
+			}
+			if in.Spec.Template.Container.ReadinessProbe != nil {
+				if in.Spec.Template.Container.ReadinessProbe.ProbeHandler.GRPC != nil {
+					if in.Spec.Template.Container.ReadinessProbe.ProbeHandler.GRPC.Service == nil {
+						var ptrVar1 string = ""
+						in.Spec.Template.Container.ReadinessProbe.ProbeHandler.GRPC.Service = &ptrVar1
+					}
+				}
+			}
+			if in.Spec.Template.Container.StartupProbe != nil {
+				if in.Spec.Template.Container.StartupProbe.ProbeHandler.GRPC != nil {
+					if in.Spec.Template.Container.StartupProbe.ProbeHandler.GRPC.Service == nil {
+						var ptrVar1 string = ""
+						in.Spec.Template.Container.StartupProbe.ProbeHandler.GRPC.Service = &ptrVar1
+					}
+				}
+			}
 		}
 		for i := range in.Spec.Template.Volumes {
 			a := &in.Spec.Template.Volumes[i]
@@ -126,6 +150,30 @@ func SetObjectDefaults_Sensor(in *Sensor) {
 							var ptrVar1 bool = false
 							a.ValueFrom.FileKeyRef.Optional = &ptrVar1
 						}
+					}
+				}
+			}
+			if in.Spec.Template.Container.LivenessProbe != nil {
+				if in.Spec.Template.Container.LivenessProbe.ProbeHandler.GRPC != nil {
+					if in.Spec.Template.Container.LivenessProbe.ProbeHandler.GRPC.Service == nil {
+						var ptrVar1 string = ""
+						in.Spec.Template.Container.LivenessProbe.ProbeHandler.GRPC.Service = &ptrVar1
+					}
+				}
+			}
+			if in.Spec.Template.Container.ReadinessProbe != nil {
+				if in.Spec.Template.Container.ReadinessProbe.ProbeHandler.GRPC != nil {
+					if in.Spec.Template.Container.ReadinessProbe.ProbeHandler.GRPC.Service == nil {
+						var ptrVar1 string = ""
+						in.Spec.Template.Container.ReadinessProbe.ProbeHandler.GRPC.Service = &ptrVar1
+					}
+				}
+			}
+			if in.Spec.Template.Container.StartupProbe != nil {
+				if in.Spec.Template.Container.StartupProbe.ProbeHandler.GRPC != nil {
+					if in.Spec.Template.Container.StartupProbe.ProbeHandler.GRPC.Service == nil {
+						var ptrVar1 string = ""
+						in.Spec.Template.Container.StartupProbe.ProbeHandler.GRPC.Service = &ptrVar1
 					}
 				}
 			}
