@@ -26,7 +26,7 @@ import (
 	"strings"
 	"time"
 
-	gh "github.com/google/go-github/v50/github"
+	gh "github.com/google/go-github/v93/github"
 	"go.uber.org/zap"
 	corev1 "k8s.io/api/core/v1"
 
