@@ -94,7 +94,7 @@ require (
 	google.golang.org/grpc v1.86.0
 	google.golang.org/grpc/cmd/protoc-gen-go-grpc v1.6.2
 	google.golang.org/protobuf v1.36.12
-	gopkg.in/jcmturner/gokrb5.v5 v5.3.0
+	gopkg.in/jcmturner/gokrb5.v8 v8.4.4
 	k8s.io/api v0.37.4
 	k8s.io/apimachinery v0.37.4
 	k8s.io/client-go v0.37.4
