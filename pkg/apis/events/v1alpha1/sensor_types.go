@@ -894,11 +894,15 @@ const (
 	// SensorConditionDeployed has the status True when the Sensor
 	// has its Deployment created.
 	SensorConditionDeployed ConditionType = "Deployed"
+	// SensorConditionTriggerError has the status True when the sensor has
+	// processed a failed trigger round while spec.errorOnFailedRound was set.
+	// Once the sensor is in this state no further triggers are processed.
+	SensorConditionTriggerError ConditionType = "TriggerError"
 )
 
 // InitConditions sets conditions to Unknown state.
 func (s *SensorStatus) InitConditions() {
-	s.InitializeConditions(SensorConditionDepencencyProvided, SensorConditionTriggersProvided, SensorConditionDeployed)
+	s.InitializeConditions(SensorConditionDepencencyProvided, SensorConditionTriggersProvided, SensorConditionDeployed, SensorConditionTriggerError)
 }
 
 // MarkDependenciesProvided set the sensor has valid dependencies provided.
@@ -929,6 +933,20 @@ func (s *SensorStatus) MarkDeployed() {
 // MarkDeployFailed set the sensor deploy failed
 func (s *SensorStatus) MarkDeployFailed(reason, message string) {
 	s.MarkFalse(SensorConditionDeployed, reason, message)
+}
+
+// MarkTriggerError marks the sensor as being in error state because a
+// trigger round failed while spec.errorOnFailedRound was set. Once the
+// sensor is in this state no further triggers are processed.
+func (s *SensorStatus) MarkTriggerError(reason, message string) {
+	s.MarkFalse(SensorConditionTriggerError, reason, message)
+}
+
+// IsTriggerError returns true when the sensor has entered the error state
+// because of a failed trigger round.
+func (s *SensorStatus) IsTriggerError() bool {
+	cond := s.GetCondition(SensorConditionTriggerError)
+	return cond != nil && cond.Status == corev1.ConditionTrue
 }
 
 // ArtifactLocation describes the source location for an external artifact
