@@ -8,6 +8,9 @@ venv/
 # delve debug binaries
 cmd/**/debug
 hack/**/debug
+# per-release backport lists, see docs/releases.md
+/hack/release/include.txt
+/hack/release/exclude.txt
 debug.test
 *.iml
 .coverage
