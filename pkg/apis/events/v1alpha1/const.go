@@ -44,6 +44,7 @@ var (
 	GenericEvent         EventSourceType = "generic"
 	BitbucketServerEvent EventSourceType = "bitbucketserver"
 	BitbucketEvent       EventSourceType = "bitbucket"
+	JiraEvent            EventSourceType = "jira"
 )
 
 var (
