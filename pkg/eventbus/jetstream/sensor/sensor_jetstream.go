@@ -112,11 +112,11 @@ func (stream *SensorJetstream) ensureStreamAndKeyValueStore(conn *eventbusjetstr
 
 // The K/V store gets the same replicas as the main Stream, so the Sensor state survives losing an EventBus node like the events do.
 func (stream *SensorJetstream) createKeyValueStore(js nats.JetStreamContext) (nats.KeyValue, error) {
-	replicas, err := stream.StreamReplicas()
+	streamConfig, err := stream.StreamConfig()
 	if err != nil {
 		return nil, err
 	}
-	return js.CreateKeyValue(&nats.KeyValueConfig{Bucket: stream.sensorName, Replicas: replicas})
+	return js.CreateKeyValue(&nats.KeyValueConfig{Bucket: stream.sensorName, Replicas: streamConfig.Replicas})
 }
 
 // Update the K/V store to reflect the current Spec:
