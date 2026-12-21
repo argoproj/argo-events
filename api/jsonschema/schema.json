@@ -1573,6 +1573,13 @@
           "description": "HDFS event sources",
           "type": "object"
         },
+        "imap": {
+          "additionalProperties": {
+            "$ref": "#/definitions/io.argoproj.events.v1alpha1.IMAPEventSource"
+          },
+          "description": "IMAP event sources",
+          "type": "object"
+        },
         "kafka": {
           "additionalProperties": {
             "$ref": "#/definitions/io.argoproj.events.v1alpha1.KafkaEventSource"
@@ -2183,6 +2190,7 @@
       "description": "HDFSEventSource refers to event-source for HDFS related events",
       "properties": {
         "addresses": {
+          "description": "Addresses is accessible addresses of HDFS name nodes",
           "items": {
             "type": "string"
           },
@@ -2321,6 +2329,95 @@
       "required": [
         "url",
         "payload"
+      ],
+      "type": "object"
+    },
+    "io.argoproj.events.v1alpha1.IMAPEventSource": {
+      "description": "IMAPEventSource refers to event-source for IMAP related events",
+      "properties": {
+        "connectionBackoff": {
+          "$ref": "#/definitions/io.argoproj.events.v1alpha1.Backoff",
+          "description": "Backoff holds parameters applied to connection."
+        },
+        "content": {
+          "description": "Content selects what each event carries: \"envelope\" sends message identifiers and envelope fields only (no body, no attachments); \"body\" also sends the body, truncated to maxBodySize when set. Defaults to \"body\".",
+          "type": "string"
+        },
+        "delete": {
+          "description": "Delete deletes the message after it has been successfully dispatched.",
+          "type": "boolean"
+        },
+        "filter": {
+          "$ref": "#/definitions/io.argoproj.events.v1alpha1.EventSourceFilter",
+          "description": "Filter"
+        },
+        "headers": {
+          "description": "Headers is the allowlist of message headers (case-insensitive) included in each event. Unset uses the default allowlist (see DefaultIMAPHeaders); an empty list includes no headers.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "hostAddress": {
+          "description": "HostAddress is the address of the host for IMAP server",
+          "type": "string"
+        },
+        "includeAttachments": {
+          "description": "IncludeAttachments when true will fetch and embed attachment data (base64-encoded in the JSON event payload). Use with care; large attachments will produce large events.",
+          "type": "boolean"
+        },
+        "mailbox": {
+          "description": "Mailbox to monitor (defaults to INBOX)",
+          "type": "string"
+        },
+        "markSeen": {
+          "description": "MarkSeen marks messages as seen after they are processed.",
+          "type": "boolean"
+        },
+        "maxBodySize": {
+          "description": "MaxBodySize is the maximum size in bytes of the body sent in each event when content is \"body\". The body is truncated on a UTF-8 boundary and the event is flagged with bodyTruncated. Unset means the body is limited only by maxPayloadSize.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "maxPayloadSize": {
+          "description": "MaxPayloadSize is the maximum size in bytes of a dispatched event payload. Messages whose event exceeds it have attachment data dropped (largest first) and then the body truncated. Attachments larger than this limit are not downloaded. Set this below the event bus max payload (e.g. 1MB for NATS and JetStream). Default value: 1048576 (1MB).",
+          "format": "int64",
+          "type": "integer"
+        },
+        "metadata": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Metadata holds the user defined metadata which will passed along the event payload.",
+          "type": "object"
+        },
+        "moveToMailbox": {
+          "description": "MoveToMailbox moves the message to the specified mailbox after successful dispatch. The client uses the MOVE command when available, falling back to COPY+delete.",
+          "type": "string"
+        },
+        "password": {
+          "$ref": "#/definitions/io.k8s.api.core.v1.SecretKeySelector",
+          "description": "Password to use to connect to broker"
+        },
+        "pollInterval": {
+          "description": "PollInterval is the interval between polls (e.g. 30s). Defaults to 30s.",
+          "type": "string"
+        },
+        "startTLS": {
+          "description": "TLS configuration for the emitter client.",
+          "type": "boolean"
+        },
+        "unseenOnly": {
+          "description": "UnseenOnly only processes messages that are not yet seen.",
+          "type": "boolean"
+        },
+        "username": {
+          "$ref": "#/definitions/io.k8s.api.core.v1.SecretKeySelector",
+          "description": "Username to use to connect to broker"
+        }
+      },
+      "required": [
+        "hostAddress"
       ],
       "type": "object"
     },
