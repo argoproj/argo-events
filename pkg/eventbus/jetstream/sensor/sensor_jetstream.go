@@ -54,15 +54,14 @@ func (stream *SensorJetstream) Initialize() error {
 	}
 
 	// see if there's an existing one
-	stream.keyValueStore, _ = stream.MgmtConnection.JSContext.KeyValue(stream.sensorName)
-	if stream.keyValueStore == nil {
-		// create Key/Value store for this Sensor (seems to be okay to call this if it already exists)
+	stream.keyValueStore, err = stream.MgmtConnection.JSContext.KeyValue(stream.sensorName)
+	if errors.Is(err, nats.ErrBucketNotFound) {
 		stream.keyValueStore, err = stream.createKeyValueStore(stream.MgmtConnection.JSContext)
-		if err != nil {
-			return fmt.Errorf("failed to Create Key/Value Store for sensor %s, err: %w", stream.sensorName, err)
-		}
-	} else {
+	} else if err == nil {
 		stream.Logger.Infof("found existing K/V store for sensor %s, using that", stream.sensorName)
+	}
+	if err != nil {
+		return fmt.Errorf("failed to get or create K/V store for sensor %s: %w", stream.sensorName, err)
 	}
 	stream.Logger.Infof("successfully created/located K/V store for sensor %s", stream.sensorName)
 
