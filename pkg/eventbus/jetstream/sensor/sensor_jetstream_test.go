@@ -2,8 +2,10 @@ package sensor
 
 import (
 	"context"
+	"fmt"
 	"net"
 	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -17,12 +19,14 @@ import (
 	eventbuscommon "github.com/argoproj/argo-events/pkg/eventbus/common"
 )
 
+const loopback = "127.0.0.1"
+
 func startJetStreamServer(t *testing.T, storeDir string, port int) *server.Server {
 	t.Helper()
 	natsServer, err := server.NewServer(&server.Options{
 		JetStream: true,
 		StoreDir:  storeDir,
-		Host:      "127.0.0.1",
+		Host:      loopback,
 		Port:      port,
 	})
 	require.NoError(t, err)
@@ -33,6 +37,87 @@ func startJetStreamServer(t *testing.T, storeDir string, port int) *server.Serve
 	})
 	require.True(t, natsServer.ReadyForConnections(10*time.Second))
 	return natsServer
+}
+
+func startJetStreamCluster(t *testing.T) *server.Server {
+	t.Helper()
+	const size = 3
+	clusterPorts := make([]int, size)
+	routes := make([]string, size)
+	for i := range clusterPorts {
+		l, err := net.Listen("tcp", net.JoinHostPort(loopback, "0"))
+		require.NoError(t, err)
+		clusterPorts[i] = l.Addr().(*net.TCPAddr).Port
+		require.NoError(t, l.Close())
+		routes[i] = fmt.Sprintf("nats://%s:%d", loopback, clusterPorts[i])
+	}
+	servers := make([]*server.Server, size)
+	for i := range servers {
+		s, err := server.NewServer(&server.Options{
+			ServerName: fmt.Sprintf("js-%d", i),
+			JetStream:  true,
+			StoreDir:   t.TempDir(),
+			Host:       loopback,
+			Port:       -1,
+			Cluster:    server.ClusterOpts{Name: "eventbus", Host: loopback, Port: clusterPorts[i]},
+			Routes:     server.RoutesFromStr(strings.Join(routes, ",")),
+		})
+		require.NoError(t, err)
+		s.Start()
+		t.Cleanup(func() {
+			s.Shutdown()
+			s.WaitForShutdown()
+		})
+		require.True(t, s.ReadyForConnections(10*time.Second))
+		servers[i] = s
+	}
+	// a split first vote delays the election by several seconds
+	require.Eventually(t, func() bool {
+		for _, s := range servers {
+			if s.JetStreamIsLeader() {
+				return true
+			}
+		}
+		return false
+	}, 20*time.Second, 50*time.Millisecond)
+	return servers[0]
+}
+
+func TestSensorJetstreamCreatesKeyValueStoreWithStreamReplicas(t *testing.T) {
+	natsServer := startJetStreamCluster(t)
+
+	sensorSpec := &v1alpha1.Sensor{ObjectMeta: metav1.ObjectMeta{Name: "replicated"}}
+	stream, err := NewSensorJetstream(
+		natsServer.ClientURL(),
+		sensorSpec,
+		"replicas: 3",
+		&eventbuscommon.Auth{Strategy: v1alpha1.AuthStrategyNone},
+		zap.NewNop().Sugar(),
+		nil,
+	)
+	require.NoError(t, err)
+
+	nc, err := nats.Connect(natsServer.ClientURL())
+	require.NoError(t, err)
+	t.Cleanup(nc.Close)
+	js, err := nc.JetStream()
+	require.NoError(t, err)
+	requireReplicas := func() {
+		t.Helper()
+		info, err := js.StreamInfo("KV_" + sensorSpec.Name)
+		require.NoError(t, err)
+		require.Equal(t, 3, info.Config.Replicas)
+	}
+
+	require.NoError(t, stream.Initialize())
+	requireReplicas()
+
+	// Connect() recreates a K/V store deleted after Initialize(); it must use the same replicas
+	require.NoError(t, js.DeleteKeyValue(sensorSpec.Name))
+	triggerConn, err := stream.Connect(context.Background(), "trigger", "dependency", nil, false)
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = triggerConn.Close() })
+	requireReplicas()
 }
 
 func TestSensorJetstreamConnectClosesConnectionOnTriggerConnectionError(t *testing.T) {

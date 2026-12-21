@@ -129,10 +129,8 @@ func (stream *Jetstream) CreateStream(conn *JetstreamConnection) error {
 		is trying to create the Stream at the same time): %v`, v1alpha1.JetStreamStreamName, err)
 	}
 
-	// unmarshal settings
-	v := viper.New()
-	v.SetConfigType("yaml")
-	if err := v.ReadConfig(bytes.NewBufferString(stream.streamSettings)); err != nil {
+	v, err := stream.readStreamSettings()
+	if err != nil {
 		return err
 	}
 
@@ -178,6 +176,24 @@ func (stream *Jetstream) CreateStream(conn *JetstreamConnection) error {
 
 	stream.Logger.Infof("Created Jetstream stream '%s' for connection %+v", v1alpha1.JetStreamStreamName, conn)
 	return nil
+}
+
+func (stream *Jetstream) readStreamSettings() (*viper.Viper, error) {
+	v := viper.New()
+	v.SetConfigType("yaml")
+	if err := v.ReadConfig(bytes.NewBufferString(stream.streamSettings)); err != nil {
+		return nil, err
+	}
+	return v, nil
+}
+
+// StreamReplicas returns "replicas" from the EventBus streamConfig, or 0 when it's not set (NATS treats 0 as 1).
+func (stream *Jetstream) StreamReplicas() (int, error) {
+	v, err := stream.readStreamSettings()
+	if err != nil {
+		return 0, err
+	}
+	return v.GetInt("replicas"), nil
 }
 
 func intToRetentionPolicy(i int) (nats.RetentionPolicy, error) {
