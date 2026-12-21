@@ -10290,6 +10290,14 @@ func (m *StandardK8STrigger) MarshalToSizedBuffer(dAtA []byte) (int, error) {
 	var l int
 	_ = l
 	i--
+	if m.IgnoreAlreadyExists {
+		dAtA[i] = 1
+	} else {
+		dAtA[i] = 0
+	}
+	i--
+	dAtA[i] = 0x30
+	i--
 	if m.LiveObject {
 		dAtA[i] = 1
 	} else {
@@ -15248,6 +15256,7 @@ func (m *StandardK8STrigger) Size() (n int) {
 	l = len(m.PatchStrategy)
 	n += 1 + l + sovGenerated(uint64(l))
 	n += 2
+	n += 2
 	return n
 }
 
@@ -18396,6 +18405,7 @@ func (this *StandardK8STrigger) String() string {
 		`Parameters:` + repeatedStringForParameters + `,`,
 		`PatchStrategy:` + fmt.Sprintf("%v", this.PatchStrategy) + `,`,
 		`LiveObject:` + fmt.Sprintf("%v", this.LiveObject) + `,`,
+		`IgnoreAlreadyExists:` + fmt.Sprintf("%v", this.IgnoreAlreadyExists) + `,`,
 		`}`,
 	}, "")
 	return s
@@ -53454,6 +53464,26 @@ func (m *StandardK8STrigger) Unmarshal(dAtA []byte) error {
 				}
 			}
 			m.LiveObject = bool(v != 0)
+		case 6:
+			if wireType != 0 {
+				return fmt.Errorf("proto: wrong wireType = %d for field IgnoreAlreadyExists", wireType)
+			}
+			var v int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowGenerated
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				v |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			m.IgnoreAlreadyExists = bool(v != 0)
 		default:
 			iNdEx = preIndex
 			skippy, err := skipGenerated(dAtA[iNdEx:])

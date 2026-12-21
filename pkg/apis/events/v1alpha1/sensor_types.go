@@ -380,6 +380,11 @@ type StandardK8STrigger struct {
 	// Only valid for operation type `update`
 	// +optional
 	LiveObject bool `json:"liveObject,omitempty" protobuf:"varint,5,opt,name=liveObject"`
+	// IgnoreAlreadyExists treats an AlreadyExists error from the create operation as success,
+	// so a trigger that creates an object with a deterministic name does not fail and retry
+	// when the object exists. Only valid for operation type `create`.
+	// +optional
+	IgnoreAlreadyExists bool `json:"ignoreAlreadyExists,omitempty" protobuf:"varint,6,opt,name=ignoreAlreadyExists"`
 }
 
 // ArgoWorkflowTrigger is the trigger for the Argo Workflow

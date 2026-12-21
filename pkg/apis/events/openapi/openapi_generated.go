@@ -7711,6 +7711,13 @@ func schema_pkg_apis_events_v1alpha1_StandardK8STrigger(ref common.ReferenceCall
 							Format:      "",
 						},
 					},
+					"ignoreAlreadyExists": {
+						SchemaProps: spec.SchemaProps{
+							Description: "IgnoreAlreadyExists treats an AlreadyExists error from the create operation as success, so a trigger that creates an object with a deterministic name does not fail and retry when the object exists. Only valid for operation type `create`.",
+							Type:        []string{"boolean"},
+							Format:      "",
+						},
+					},
 				},
 			},
 		},

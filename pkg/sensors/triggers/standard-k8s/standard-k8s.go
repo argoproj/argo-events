@@ -167,7 +167,12 @@ func (k8sTrigger *StandardK8sTrigger) Execute(ctx context.Context, events map[st
 		labels["events.argoproj.io/trigger"] = trigger.Template.Name
 		labels["events.argoproj.io/action-timestamp"] = strconv.Itoa(int(time.Now().UnixNano() / int64(time.Millisecond)))
 		obj.SetLabels(labels)
-		return k8sTrigger.namespableDynamicClient.Namespace(namespace).Create(ctx, obj, metav1.CreateOptions{})
+		created, err := k8sTrigger.namespableDynamicClient.Namespace(namespace).Create(ctx, obj, metav1.CreateOptions{})
+		if err != nil && apierrors.IsAlreadyExists(err) && trigger.Template.K8s.IgnoreAlreadyExists {
+			k8sTrigger.Logger.Infow("the object already exists, skipping the create", "name", obj.GetName(), "namespace", namespace)
+			return obj, nil
+		}
+		return created, err
 
 	case v1alpha1.Update:
 		k8sTrigger.Logger.Info("updating the object...")

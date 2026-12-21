@@ -3057,6 +3057,12 @@ message StandardK8STrigger {
   // Only valid for operation type `update`
   // +optional
   optional bool liveObject = 5;
+
+  // IgnoreAlreadyExists treats an AlreadyExists error from the create operation as success,
+  // so a trigger that creates an object with a deterministic name does not fail and retry
+  // when the object exists. Only valid for operation type `create`.
+  // +optional
+  optional bool ignoreAlreadyExists = 6;
 }
 
 // Status is a common structure which can be used for Status field.

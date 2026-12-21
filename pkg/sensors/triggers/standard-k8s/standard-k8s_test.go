@@ -24,6 +24,7 @@ import (
 	k8stypes "k8s.io/apimachinery/pkg/types"
 
 	"github.com/stretchr/testify/assert"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -204,4 +205,36 @@ func TestStandardK8sTrigger_Execute(t *testing.T) {
 	assert.Nil(t, err)
 	assert.Nil(t, resource)
 	assert.True(t, deleted)
+}
+
+func TestStandardK8sTrigger_ExecuteCreateExistingObject(t *testing.T) {
+	ctx := context.TODO()
+	for _, tc := range []struct {
+		name                string
+		ignoreAlreadyExists bool
+	}{
+		{name: "fails without ignoreAlreadyExists", ignoreAlreadyExists: false},
+		{name: "succeeds with ignoreAlreadyExists", ignoreAlreadyExists: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			sensor := sensorObj.DeepCopy()
+			sensor.Spec.Triggers[0].Template.K8s = &v1alpha1.StandardK8STrigger{
+				Operation:           v1alpha1.Create,
+				IgnoreAlreadyExists: tc.ignoreAlreadyExists,
+			}
+			existing := newUnstructured("apps/v1", "Deployment", "fake", "test")
+			client := dynamicFake.NewSimpleDynamicClient(runtime.NewScheme(), existing)
+			impl := NewStandardK8sTrigger(fake.NewSimpleClientset(), client, sensor, &sensor.Spec.Triggers[0], logging.NewArgoEventsLogger())
+
+			resource, err := impl.Execute(ctx, nil, newUnstructured("apps/v1", "Deployment", "fake", "test"))
+			if !tc.ignoreAlreadyExists {
+				assert.True(t, apierrors.IsAlreadyExists(err))
+				return
+			}
+			assert.NoError(t, err)
+			uObj, ok := resource.(*unstructured.Unstructured)
+			assert.True(t, ok)
+			assert.Equal(t, "test", uObj.GetName())
+		})
+	}
 }

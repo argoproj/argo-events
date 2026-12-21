@@ -4169,6 +4169,10 @@
       "description": "StandardK8STrigger is the standard Kubernetes resource trigger",
       "type": "object",
       "properties": {
+        "ignoreAlreadyExists": {
+          "description": "IgnoreAlreadyExists treats an AlreadyExists error from the create operation as success, so a trigger that creates an object with a deterministic name does not fail and retry when the object exists. Only valid for operation type `create`.",
+          "type": "boolean"
+        },
         "liveObject": {
           "description": "LiveObject specifies whether the resource should be directly fetched from K8s instead of being marshaled from the resource artifact. If set to true, the resource artifact must contain the information required to uniquely identify the resource in the cluster, that is, you must specify \"apiVersion\", \"kind\" as well as \"name\" and \"namespace\" meta data. Only valid for operation type `update`",
           "type": "boolean"
