@@ -98,7 +98,7 @@ jobs:
       KUBECONFIG: /home/runner/.kubeconfig
       # Kubernetes version the E2E tests run against, kept in step with the
       # k8s.io client libraries. Updated by Renovate (see renovate.json).
-      K3S_IMAGE: rancher/k3s:v1.37.3-k3s1
+      K3S_IMAGE: rancher/k3s:v1.37.4-k3s1
     strategy:
       fail-fast: false
       max-parallel: 4
