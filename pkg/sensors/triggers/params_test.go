@@ -633,6 +633,41 @@ func TestGetValueByKey_NullValue(t *testing.T) {
 	assert.Equal(t, "String", typ)
 }
 
+func TestConstructPayload_MissingDependency(t *testing.T) {
+	// With a condition like "dep-a || dep-b", only one of the events may be present.
+	events := map[string]*v1alpha1.Event{
+		testDep: {
+			Data: []byte(`{"key": "value"}`),
+			Context: &v1alpha1.EventContext{
+				DataContentType: v1alpha1.MediaTypeJSON,
+			},
+		},
+	}
+
+	for _, useRawData := range []bool{false, true} {
+		payload, err := ConstructPayload(events, []v1alpha1.TriggerParameter{
+			{
+				Src: &v1alpha1.TriggerParameterSource{
+					DependencyName: "missing-dep",
+					DataKey:        "key",
+					UseRawData:     useRawData,
+				},
+				Dest: "missing",
+			},
+			{
+				Src: &v1alpha1.TriggerParameterSource{
+					DependencyName: testDep,
+					DataKey:        "key",
+					UseRawData:     useRawData,
+				},
+				Dest: "present",
+			},
+		})
+		assert.NoError(t, err)
+		assert.JSONEq(t, `{"present":"value"}`, string(payload))
+	}
+}
+
 func TestConstructPayload_NullValue(t *testing.T) {
 	events := map[string]*v1alpha1.Event{
 		testDep: {

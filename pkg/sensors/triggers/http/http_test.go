@@ -19,6 +19,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"testing"
 
 	"github.com/argoproj/argo-events/pkg/apis/events/v1alpha1"
@@ -248,4 +249,42 @@ func TestHTTPTrigger_Execute_BasicAuthPasswordError(t *testing.T) {
 	assert.Contains(t, err.Error(), "failed to retrieve the password")
 	// Ensure the HTTP client was not used
 	assert.False(t, transport.called)
+}
+
+func TestHTTPTrigger_Execute_MissingDependency(t *testing.T) {
+	var headers http.Header
+	server := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		headers = r.Header.Clone()
+	}))
+	defer server.Close()
+
+	trig := &v1alpha1.HTTPTrigger{
+		URL:    server.URL,
+		Method: http.MethodGet,
+		DynamicHeaders: []v1alpha1.TriggerParameter{
+			{
+				Src:  &v1alpha1.TriggerParameterSource{DependencyName: "missing-dep", DataKey: "key"},
+				Dest: "X-Missing",
+			},
+			{
+				Src:  &v1alpha1.TriggerParameterSource{DependencyName: "dep", DataKey: "key"},
+				Dest: "X-Present",
+			},
+		},
+	}
+	trigger := getFakeHTTPTrigger()
+	trigger.Client = server.Client()
+
+	// With a condition like "dep || missing-dep", only one of the events may be present.
+	events := map[string]*v1alpha1.Event{
+		"dep": {
+			Context: &v1alpha1.EventContext{DataContentType: v1alpha1.MediaTypeJSON},
+			Data:    []byte(`{"key": "value"}`),
+		},
+	}
+
+	_, err := trigger.Execute(context.TODO(), events, trig)
+	assert.NoError(t, err)
+	assert.Equal(t, "value", headers.Get("X-Present"))
+	assert.NotContains(t, headers, "X-Missing")
 }

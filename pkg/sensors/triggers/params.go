@@ -46,12 +46,14 @@ func ConstructPayload(events map[string]*v1alpha1.Event, parameters []v1alpha1.T
 			return nil, err
 		}
 
+		// The event of the dependency is missing and there is no default value
+		if value == nil {
+			continue
+		}
+
 		// If dest is empty, return the raw value as the entire payload
 		if parameter.Dest == "" {
-			if value != nil {
-				return []byte(*value), nil
-			}
-			continue
+			return []byte(*value), nil
 		}
 
 		if typ != stringType && parameter.Src.UseRawData {
