@@ -29,7 +29,7 @@ NATS event-source specification is available [here](../../APIs.md#argoproj.io/v1
 
 ## Setup
 
-1.  Make sure to have NATS cluster deployed in the Kubernetes. If you don't have one already installed, please refer <https://github.com/nats-io/nats-operator> for details.
+1.  Make sure to have NATS cluster deployed in the Kubernetes. If you don't have one already installed, please refer to the NATS Helm chart <https://github.com/nats-io/k8s/tree/main/helm/charts/nats> for details.
 
     NATS cluster setup for test purposes,
 
@@ -52,7 +52,7 @@ NATS event-source specification is available [here](../../APIs.md#argoproj.io/v1
            - name: monitor
              port: 8222
          ---
-         apiVersion: apps/v1beta1
+         apiVersion: apps/v1
          kind: StatefulSet
          metadata:
            name: nats
@@ -62,6 +62,9 @@ NATS event-source specification is available [here](../../APIs.md#argoproj.io/v1
          spec:
            serviceName: nats
            replicas: 1
+           selector:
+             matchLabels:
+               component: nats
            template:
              metadata:
                labels:
