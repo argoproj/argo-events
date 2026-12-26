@@ -69,22 +69,7 @@
          * On OpenShift:
              - Make sure to grant `anyuid` scc to the service account.
 
-                oc adm policy add-scc-to-user anyuid system:serviceaccount:argo-events:default
-
-             - Add update permissions for the `deployments/finalizers` and `clusterroles/finalizers` of the argo-events-webhook ClusterRole (this is necessary for the validating admission controller)
-
-                - apiGroups:
-                  - rbac.authorization.k8s.io
-                  resources:
-                  - clusterroles/finalizers
-                  verbs:
-                  - update
-                - apiGroups:
-                  - apps
-                  resources:
-                  - deployments/finalizers
-                  verbs:
-                  - update
+                oc adm policy add-scc-to-user anyuid system:serviceaccount:argo-events:argo-events-sa
 
 3. Deploy the eventbus.
 
@@ -92,11 +77,11 @@
 
 ### Using Kustomize
 
-Use either [`cluster-install`](https://github.com/argoproj/argo-events/tree/stable/manifests/cluster-install), or [`cluster-install-with-extension`](https://github.com/argoproj/argo-events/tree/stable/manifests/cluster-install-with-extension), or [`namespace-install`](https://github.com/argoproj/argo-events/tree/stable/manifests/namespace-install) folder as your base for Kustomize.
+Use either the [`cluster-install`](https://github.com/argoproj/argo-events/tree/stable/manifests/cluster-install) or the [`namespace-install`](https://github.com/argoproj/argo-events/tree/stable/manifests/namespace-install) folder as your base for Kustomize.
 
 `kustomization.yaml`:
 
-    bases:
+    resources:
       - github.com/argoproj/argo-events/manifests/cluster-install
       # OR
       - github.com/argoproj/argo-events/manifests/namespace-install
@@ -117,14 +102,14 @@ With this component, the service accounts do not need the `anyuid` SCC.
 
 ### Using Helm Chart
 
-Make sure you have the helm client installed. To install helm, follow <a href="https://docs.helm.sh/using_helm/">the link.</a>
+Make sure you have the helm client installed. To install helm, follow <a href="https://helm.sh/docs/intro/install/">the link.</a>
 
 1. Add `argoproj` repository.
 
         helm repo add argo https://argoproj.github.io/argo-helm
 
 1. The helm chart for argo-events is maintained solely by the community and hence the image version for controllers can go out of sync.
-   Update the image version in values.yaml to v1.0.0.
+   The chart deploys the Argo Events version in its `appVersion` by default. To deploy a different version, set `global.image.tag` (for example `--set global.image.tag=v1.9.14`).
 
 1. Install `argo-events` chart.
 
