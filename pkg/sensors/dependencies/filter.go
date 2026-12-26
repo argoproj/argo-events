@@ -47,12 +47,9 @@ func Filter(event *v1alpha1.Event, filter *v1alpha1.EventDependencyFilter, filte
 		return true, nil
 	}
 
-	ok, err := filterEvent(filter, filtersLogicalOperator, event)
-	if err != nil {
-		return false, err
-	}
-
-	return ok, nil
+	// With the "or" operator, filterEvent can report a pass together with
+	// the errors of the other filters, so keep its result.
+	return filterEvent(filter, filtersLogicalOperator, event)
 }
 
 // filterEvent applies the filters to an Event
