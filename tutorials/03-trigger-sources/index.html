@@ -2265,6 +2265,9 @@ which is defined in the sensor object itself like <code>Inline</code> or <code>R
 <div class="codehilite"><pre><span></span><code>kubectl -n argo-events apply -f https://raw.githubusercontent.com/argoproj/argo-events/stable/examples/tutorials/03-trigger-sources/sensor-minio.yaml
 </code></pre></div>
 
+<p>The S3 trigger source also works with other S3-compatible stores, such as Amazon S3, Backblaze B2, or Cloudflare R2. Set <code>endpoint</code> to the store's
+host name without a scheme (for example <code>s3.example-region.example.com</code>), set <code>region</code> if the store requires one,
+and leave <code>insecure</code> unset so that TLS is used.</p>
 </li>
 <li>
 <p>Use either Curl or Postman to send a post request to the <code>http://localhost:12000/example</code>.</p>

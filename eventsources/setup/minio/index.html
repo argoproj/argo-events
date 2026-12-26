@@ -2170,7 +2170,8 @@
 <h1 id="minio">Minio<a class="headerlink" href="#minio" title="Permanent link">&para;</a></h1>
 <p>Minio event-source listens to minio bucket notifications and helps sensor trigger the workloads.</p>
 <p><strong><em>Note</em></strong>: Minio event-source is exclusive for the Minio server. If you want to trigger workloads on AWS S3 bucket notification,
-please set up the AWS SNS event-source.</p>
+please set up the AWS SNS event-source. For other S3-compatible services that deliver bucket notifications as HTTP
+requests (for example, Backblaze B2 or Ceph RGW), point the notifications at a <a href="../webhook/">Webhook</a> event-source.</p>
 <h2 id="event-structure">Event Structure<a class="headerlink" href="#event-structure" title="Permanent link">&para;</a></h2>
 <p>The structure of an event dispatched by the event-source over the eventbus looks like following,</p>
 <div class="codehilite"><pre><span></span><code><span class="w">    </span><span class="p">{</span>
