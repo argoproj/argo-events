@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+# Lets the controller run under the OpenShift `restricted` SCC family
+# (restricted-v2 and later) by removing the fixed runAsUser. OpenShift assigns
+# each namespace its own UID range and rejects a UID outside it. runAsNonRoot
+# stays in place.
+patches:
+- patch: |-
+    - op: remove
+      path: /spec/template/spec/securityContext/runAsUser
+  target:
+    kind: Deployment
+    name: controller-manager
