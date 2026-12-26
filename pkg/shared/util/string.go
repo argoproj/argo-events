@@ -31,7 +31,8 @@ func ConvertToDNSLabel(input string) string {
 
 	// Ensure the label is not longer than 63 characters
 	if len(label) > 63 {
-		label = label[:63]
+		// Truncation may expose a trailing "-", which is not allowed at the end of a DNS label
+		label = strings.TrimRight(label[:63], "-")
 	}
 
 	return label
