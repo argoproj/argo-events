@@ -220,7 +220,16 @@ func (conn *JetstreamTriggerConn) pullSubscribe(
 
 		// then push the msgs to the channel which will consume them
 		for _, msg := range msgs {
-			msgChannel <- msg
+			select {
+			case msgChannel <- msg:
+			case <-closeCh:
+				// processMsgs may already have exited, in which case nothing would ever receive this message.
+				// It has not been acked, so JetStream will redeliver it to the next subscription.
+				wg.Done()
+				conn.Logger.Debug("wg.Done(): pullSubscribe")
+				conn.Logger.Infof("exiting pullSubscribe() for subscription %+v", subscription)
+				return
+			}
 		}
 	}
 }
