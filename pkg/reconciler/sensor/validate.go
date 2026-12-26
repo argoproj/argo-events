@@ -633,6 +633,16 @@ func validateEventDataFilter(dataFilter *v1alpha1.DataFilter) error {
 		}
 	}
 
+	// Only "=" and "!=" apply to string and bool values.
+	switch dataFilter.Type {
+	case v1alpha1.JSONTypeBool, v1alpha1.JSONTypeString:
+		switch dataFilter.Comparator {
+		case v1alpha1.EmptyComparator, v1alpha1.EqualTo, v1alpha1.NotEqualTo:
+		default:
+			return fmt.Errorf("comparator %s not supported for data filter type %s, only = and != are supported", dataFilter.Comparator, dataFilter.Type)
+		}
+	}
+
 	if dataFilter.Path == "" ||
 		dataFilter.Type == "" ||
 		len(dataFilter.Value) == 0 {
