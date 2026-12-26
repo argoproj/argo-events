@@ -368,6 +368,45 @@ func TestFilter(t *testing.T) {
 		assert.True(t, pass)
 	})
 
+	t.Run("test 'or' filtersLogicalOperator with error keeps the pass", func(t *testing.T) {
+		// ctx filter: true
+		// data filter: error (false)
+		filter := &v1alpha1.EventDependencyFilter{
+			Context: &v1alpha1.EventContext{
+				Type:   testEventType,
+				Source: testSource,
+			},
+			Data: []v1alpha1.DataFilter{
+				{
+					Path:  "z",
+					Type:  v1alpha1.JSONTypeString,
+					Value: []string{"v"},
+				},
+			},
+		}
+		filtersLogicalOperator := v1alpha1.OrLogicalOperator
+		now := time.Now().UTC()
+		event := &v1alpha1.Event{
+			Context: &v1alpha1.EventContext{
+				Type:        testEventType,
+				SpecVersion: testSpecVersion,
+				Source:      testSource,
+				ID:          "1",
+				Time: metav1.Time{
+					Time: time.Date(now.Year(), now.Month(), now.Day(), 16, 36, 34, 0, time.UTC),
+				},
+				DataContentType: testContentType,
+				Subject:         testSubject,
+			},
+			Data: []byte(`{"k": "v"}`),
+		}
+
+		pass, err := Filter(event, filter, filtersLogicalOperator)
+
+		assert.Error(t, err)
+		assert.True(t, pass)
+	})
+
 	t.Run("test advanced logic: (A && B) && (C && D)", func(t *testing.T) {
 		// data filter: A && B == true
 		// expr filter: C && D == true
