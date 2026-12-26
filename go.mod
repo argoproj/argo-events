@@ -87,7 +87,7 @@ require (
 	go.uber.org/ratelimit v0.3.1
 	go.uber.org/zap v1.28.0
 	go.yaml.in/yaml/v4 v4.0.0
-	golang.org/x/crypto v0.61.0
+	golang.org/x/crypto v0.62.0
 	golang.org/x/tools v0.54.0
 	google.golang.org/api v0.318.0
 	google.golang.org/grpc v1.86.0
