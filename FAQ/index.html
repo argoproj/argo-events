@@ -2113,7 +2113,7 @@ with the desired namespace and service account. Make sure to grant the service a
 </ul>
 </li>
 </ol>
-<p>Note: You can set the environment variable <code>LOG_LEVEL:info/debug/error</code> in any of the containers to output debug logs. See <a href="https://github.com/argoproj/argo-events/blob/master/examples/sensors/log-debug.yaml">here</a> for a debug example.</p>
+<p>Note: You can set the environment variable <code>LOG_LEVEL:info/debug/warn/error</code> in any of the containers to control log verbosity. See <a href="https://github.com/argoproj/argo-events/blob/master/examples/sensors/log-debug.yaml">here</a> for a debug example. <code>warn</code> is useful for sensors with high-frequency triggers (e.g. an HTTP trigger fired on every event) where the default <code>info</code> output is too noisy.</p>
 <p><strong>Q. The event-source pod is receiving events but nothing happens.</strong></p>
 <p><strong>A</strong>.</p>
 <ol>
