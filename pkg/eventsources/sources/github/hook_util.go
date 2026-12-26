@@ -1,7 +1,7 @@
 package github
 
 import (
-	gh "github.com/google/go-github/v50/github"
+	gh "github.com/google/go-github/v94/github"
 
 	sharedutil "github.com/argoproj/argo-events/pkg/shared/util"
 )
