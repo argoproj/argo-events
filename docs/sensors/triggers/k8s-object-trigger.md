@@ -102,6 +102,18 @@ Operation can be either.
 
 More info available at [here](../../APIs.md#argoproj.io/v1alpha1.StandardK8STrigger).
 
+### Ignore objects that already exist
+
+By default, the `create` operation fails when the object already exists, and the sensor retries it as set by the trigger's `retryStrategy`.
+A trigger that gives the object a name derived from the event, such as a commit SHA, creates one object per event subject. For that trigger,
+a second event for the same subject is an expected duplicate. Set `ignoreAlreadyExists: true` to treat the `AlreadyExists` response as success:
+
+                k8s:
+                  operation: create
+                  ignoreAlreadyExists: true
+
+The sensor logs that the object already exists and does not retry. The field has no effect on other operations.
+
 ## Parameterization
 
 Similar to other type of triggers, sensor offers parameterization for the K8s trigger. Parameterization is specially useful when

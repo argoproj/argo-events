@@ -20053,6 +20053,28 @@ valid for operation type <code>update</code>
 
 </tr>
 
+<tr>
+
+<td>
+
+<code>ignoreAlreadyExists</code></br> <em> bool </em>
+</td>
+
+<td>
+
+<em>(Optional)</em>
+<p>
+
+IgnoreAlreadyExists treats an AlreadyExists error from the create
+operation as success, so a trigger that creates an object with a
+deterministic name does not fail and retry when the object exists. Only
+valid for operation type <code>create</code>.
+</p>
+
+</td>
+
+</tr>
+
 </tbody>
 
 </table>
