@@ -129,38 +129,9 @@ func (stream *Jetstream) CreateStream(conn *JetstreamConnection) error {
 		is trying to create the Stream at the same time): %v`, v1alpha1.JetStreamStreamName, err)
 	}
 
-	// unmarshal settings
-	v := viper.New()
-	v.SetConfigType("yaml")
-	if err := v.ReadConfig(bytes.NewBufferString(stream.streamSettings)); err != nil {
-		return err
-	}
-
-	v.SetDefault("retention", 0) // Limits
-	v.SetDefault("discard", 0)   // DiscardOld
-
-	retentionPolicy, err := intToRetentionPolicy(v.GetInt("retention"))
+	streamConfig, err := stream.StreamConfig()
 	if err != nil {
-		stream.Logger.Errorf("invalid retention policy: %s, error: %v", retentionPolicy, err)
 		return err
-	}
-
-	discardPolicy, err := intToDiscardPolicy(v.GetInt("discard"))
-	if err != nil {
-		stream.Logger.Errorf("invalid discard policy: %s, error: %v", discardPolicy, err)
-		return err
-	}
-	streamConfig := nats.StreamConfig{
-		Name:       v1alpha1.JetStreamStreamName,
-		Subjects:   []string{v1alpha1.JetStreamStreamName + ".*.*"},
-		Retention:  retentionPolicy,
-		Discard:    discardPolicy,
-		MaxMsgs:    v.GetInt64("maxMsgs"),
-		MaxAge:     v.GetDuration("maxAge"),
-		MaxBytes:   v.GetInt64("maxBytes"),
-		Storage:    nats.FileStorage,
-		Replicas:   v.GetInt("replicas"),
-		Duplicates: v.GetDuration("duplicates"),
 	}
 	stream.Logger.Infof("Will use this stream config:\n '%v'", streamConfig)
 
@@ -178,6 +149,43 @@ func (stream *Jetstream) CreateStream(conn *JetstreamConnection) error {
 
 	stream.Logger.Infof("Created Jetstream stream '%s' for connection %+v", v1alpha1.JetStreamStreamName, conn)
 	return nil
+}
+
+// StreamConfig builds the config of the "default" Stream from the EventBus streamConfig.
+// Other JetStream objects that must match the Stream, like the Sensor K/V stores, read their settings from it too.
+func (stream *Jetstream) StreamConfig() (nats.StreamConfig, error) {
+	v := viper.New()
+	v.SetConfigType("yaml")
+	if err := v.ReadConfig(bytes.NewBufferString(stream.streamSettings)); err != nil {
+		return nats.StreamConfig{}, err
+	}
+
+	v.SetDefault("retention", 0) // Limits
+	v.SetDefault("discard", 0)   // DiscardOld
+
+	retentionPolicy, err := intToRetentionPolicy(v.GetInt("retention"))
+	if err != nil {
+		stream.Logger.Errorf("invalid retention policy: %s, error: %v", retentionPolicy, err)
+		return nats.StreamConfig{}, err
+	}
+
+	discardPolicy, err := intToDiscardPolicy(v.GetInt("discard"))
+	if err != nil {
+		stream.Logger.Errorf("invalid discard policy: %s, error: %v", discardPolicy, err)
+		return nats.StreamConfig{}, err
+	}
+	return nats.StreamConfig{
+		Name:       v1alpha1.JetStreamStreamName,
+		Subjects:   []string{v1alpha1.JetStreamStreamName + ".*.*"},
+		Retention:  retentionPolicy,
+		Discard:    discardPolicy,
+		MaxMsgs:    v.GetInt64("maxMsgs"),
+		MaxAge:     v.GetDuration("maxAge"),
+		MaxBytes:   v.GetInt64("maxBytes"),
+		Storage:    nats.FileStorage,
+		Replicas:   v.GetInt("replicas"),
+		Duplicates: v.GetDuration("duplicates"),
+	}, nil
 }
 
 func intToRetentionPolicy(i int) (nats.RetentionPolicy, error) {

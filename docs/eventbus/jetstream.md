@@ -89,6 +89,8 @@ The JetStream store on disk is encrypted with a key the controller generates and
 
 Jetstream has the concept of a Stream, and Subjects (i.e. topics) which are used on a Stream. From the documentation: “Each Stream defines how messages are stored and what the limits (duration, size, interest) of the retention are.” For Argo Events, we have one Stream called "default" with a single set of settings, but we have multiple subjects, each of which is named `default.<eventsourcename>.<eventname>`. Sensors subscribe to the subjects they need using durable consumers.
 
+Each Sensor also keeps its state in a JetStream Key/Value bucket named after the Sensor. The bucket is created with the same `replicas` as the Stream.
+
 ### Exotic
 
 To use an existing JetStream service instead of having Argo Events manage one,

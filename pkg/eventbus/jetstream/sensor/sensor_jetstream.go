@@ -54,15 +54,14 @@ func (stream *SensorJetstream) Initialize() error {
 	}
 
 	// see if there's an existing one
-	stream.keyValueStore, _ = stream.MgmtConnection.JSContext.KeyValue(stream.sensorName)
-	if stream.keyValueStore == nil {
-		// create Key/Value store for this Sensor (seems to be okay to call this if it already exists)
-		stream.keyValueStore, err = stream.MgmtConnection.JSContext.CreateKeyValue(&nats.KeyValueConfig{Bucket: stream.sensorName})
-		if err != nil {
-			return fmt.Errorf("failed to Create Key/Value Store for sensor %s, err: %w", stream.sensorName, err)
-		}
-	} else {
+	stream.keyValueStore, err = stream.MgmtConnection.JSContext.KeyValue(stream.sensorName)
+	if errors.Is(err, nats.ErrBucketNotFound) {
+		stream.keyValueStore, err = stream.createKeyValueStore(stream.MgmtConnection.JSContext)
+	} else if err == nil {
 		stream.Logger.Infof("found existing K/V store for sensor %s, using that", stream.sensorName)
+	}
+	if err != nil {
+		return fmt.Errorf("failed to get or create K/V store for sensor %s: %w", stream.sensorName, err)
 	}
 	stream.Logger.Infof("successfully created/located K/V store for sensor %s", stream.sensorName)
 
@@ -103,12 +102,21 @@ func (stream *SensorJetstream) ensureStreamAndKeyValueStore(conn *eventbusjetstr
 	_, err = conn.JSContext.KeyValue(stream.sensorName)
 	if errors.Is(err, nats.ErrBucketNotFound) {
 		stream.Logger.Warnf("K/V store for sensor %s not found, creating it", stream.sensorName)
-		_, err = conn.JSContext.CreateKeyValue(&nats.KeyValueConfig{Bucket: stream.sensorName})
+		_, err = stream.createKeyValueStore(conn.JSContext)
 	}
 	if err != nil {
 		return fmt.Errorf("failed to get or create K/V store for sensor %s: %w", stream.sensorName, err)
 	}
 	return nil
+}
+
+// The K/V store gets the same replicas as the main Stream, so the Sensor state survives losing an EventBus node like the events do.
+func (stream *SensorJetstream) createKeyValueStore(js nats.JetStreamContext) (nats.KeyValue, error) {
+	streamConfig, err := stream.StreamConfig()
+	if err != nil {
+		return nil, err
+	}
+	return js.CreateKeyValue(&nats.KeyValueConfig{Bucket: stream.sensorName, Replicas: streamConfig.Replicas})
 }
 
 // Update the K/V store to reflect the current Spec:
