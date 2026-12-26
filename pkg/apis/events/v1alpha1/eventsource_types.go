@@ -111,6 +111,8 @@ type EventSourceSpec struct {
 	// RevisionHistoryLimit specifies how many old deployment revisions to retain
 	// +optional
 	RevisionHistoryLimit *int32 `json:"revisionHistoryLimit,omitempty" protobuf:"varint,37,opt,name=revisionHistoryLimit"`
+	// IMAP event sources
+	IMAP map[string]IMAPEventSource `json:"imap,omitempty" protobuf:"bytes,38,rep,name=imap"`
 }
 
 func (e EventSourceSpec) GetReplicas() int32 {
@@ -1118,7 +1120,6 @@ type HDFSEventSource struct {
 	// CheckInterval is a string that describes an interval duration to check the directory state, e.g. 1s, 30m, 2h... (defaults to 1m)
 	CheckInterval string `json:"checkInterval,omitempty" protobuf:"bytes,3,opt,name=checkInterval"`
 	// Addresses is accessible addresses of HDFS name nodes
-
 	Addresses []string `json:"addresses" protobuf:"bytes,4,rep,name=addresses"`
 	// HDFSUser is the user to access HDFS file system.
 	// It is ignored if either ccache or keytab is used.
@@ -1147,6 +1148,123 @@ type HDFSEventSource struct {
 	// Filter
 	// +optional
 	Filter *EventSourceFilter `json:"filter,omitempty" protobuf:"bytes,13,opt,name=filter"`
+}
+
+// IMAPEventSource refers to event-source for IMAP related events
+type IMAPEventSource struct {
+	// HostAddress is the address of the host for IMAP server
+	HostAddress string `json:"hostAddress" protobuf:"bytes,1,opt,name=hostaddress"`
+	// Username to use to connect to broker
+	// +optional
+	Username *corev1.SecretKeySelector `json:"username,omitempty" protobuf:"bytes,2,opt,name=username"`
+	// Password to use to connect to broker
+	// +optional
+	Password *corev1.SecretKeySelector `json:"password,omitempty" protobuf:"bytes,3,opt,name=password"`
+	// Backoff holds parameters applied to connection.
+	// +optional
+	ConnectionBackoff *Backoff `json:"connectionBackoff,omitempty" protobuf:"bytes,4,opt,name=connectionBackoff"`
+	// TLS configuration for the emitter client.
+	// +optional
+	StartTLS bool `json:"startTLS,omitempty" protobuf:"varint,5,opt,name=startTLS"`
+	// Metadata holds the user defined metadata which will passed along the event payload.
+	// +optional
+	Metadata map[string]string `json:"metadata,omitempty" protobuf:"bytes,6,rep,name=metadata"`
+	// Mailbox to monitor (defaults to INBOX)
+	// +optional
+	Mailbox string `json:"mailbox,omitempty" protobuf:"bytes,7,opt,name=mailbox"`
+	// PollInterval is the interval between polls (e.g. 30s). Defaults to 30s.
+	// +optional
+	PollInterval string `json:"pollInterval,omitempty" protobuf:"bytes,8,opt,name=pollInterval"`
+	// MarkSeen marks messages as seen after they are processed.
+	// +optional
+	MarkSeen bool `json:"markSeen,omitempty" protobuf:"varint,9,opt,name=markSeen"`
+	// UnseenOnly only processes messages that are not yet seen.
+	// +optional
+	UnseenOnly bool `json:"unseenOnly,omitempty" protobuf:"varint,10,opt,name=unseenOnly"`
+	// Delete deletes the message after it has been successfully dispatched.
+	// +optional
+	Delete bool `json:"delete,omitempty" protobuf:"varint,11,opt,name=delete"`
+	// MoveToMailbox moves the message to the specified mailbox after successful dispatch.
+	// The client uses the MOVE command when available, falling back to COPY+delete.
+	// +optional
+	MoveToMailbox string `json:"moveToMailbox,omitempty" protobuf:"bytes,12,opt,name=moveToMailbox"`
+	// IncludeAttachments when true will fetch and embed attachment data (base64-encoded in the JSON event payload).
+	// Use with care; large attachments will produce large events.
+	// +optional
+	IncludeAttachments bool `json:"includeAttachments,omitempty" protobuf:"varint,14,opt,name=includeAttachments"`
+	// MaxPayloadSize is the maximum size in bytes of a dispatched event payload. Messages whose
+	// event exceeds it have attachment data dropped (largest first) and then the body truncated.
+	// Attachments larger than this limit are not downloaded. Set this below the event bus
+	// max payload (e.g. 1MB for NATS and JetStream). Default value: 1048576 (1MB).
+	// +optional
+	MaxPayloadSize *int64 `json:"maxPayloadSize,omitempty" protobuf:"varint,15,opt,name=maxPayloadSize"`
+	// Content selects what each event carries:
+	// "envelope" sends message identifiers and envelope fields only (no body, no attachments);
+	// "body" also sends the body, truncated to maxBodySize when set.
+	// Defaults to "body".
+	// +optional
+	Content string `json:"content,omitempty" protobuf:"bytes,16,opt,name=content"`
+	// MaxBodySize is the maximum size in bytes of the body sent in each event when content is "body".
+	// The body is truncated on a UTF-8 boundary and the event is flagged with bodyTruncated.
+	// Unset means the body is limited only by maxPayloadSize.
+	// +optional
+	MaxBodySize *int64 `json:"maxBodySize,omitempty" protobuf:"varint,17,opt,name=maxBodySize"`
+	// Headers is the allowlist of message headers (case-insensitive) included in each event.
+	// Unset uses the default allowlist (see DefaultIMAPHeaders); an empty list includes no headers.
+	// +optional
+	Headers []string `json:"headers,omitempty" protobuf:"bytes,18,rep,name=headers"`
+	// Filter
+	// +optional
+	Filter *EventSourceFilter `json:"filter,omitempty" protobuf:"bytes,13,opt,name=filter"`
+}
+
+// IMAP event content modes
+const (
+	IMAPContentEnvelope = "envelope"
+	IMAPContentBody     = "body"
+)
+
+// DefaultIMAPMaxPayloadSize is the default maximum IMAP event payload size (1MB).
+const DefaultIMAPMaxPayloadSize int64 = 1048576
+
+// DefaultIMAPHeaders is the header allowlist used when Headers is unset. It covers routing
+// information and the common spam filter results.
+var DefaultIMAPHeaders = []string{
+	"Message-Id",
+	"In-Reply-To",
+	"References",
+	"Date",
+	"Reply-To",
+	"Content-Type",
+	"X-Spam-Score",
+	"X-Spam-Flag",
+	"X-Spam-Status",
+	"X-Spam-Level",
+	"Authentication-Results",
+}
+
+// GetMaxPayloadSize returns the configured maximum event payload size, or the default.
+func (es *IMAPEventSource) GetMaxPayloadSize() int64 {
+	if es != nil && es.MaxPayloadSize != nil {
+		return *es.MaxPayloadSize
+	}
+	return DefaultIMAPMaxPayloadSize
+}
+
+// GetContent returns the configured content mode, or "body" when unset.
+func (es *IMAPEventSource) GetContent() string {
+	if es != nil && es.Content != "" {
+		return es.Content
+	}
+	return IMAPContentBody
+}
+
+// GetHeaders returns the configured header allowlist, or DefaultIMAPHeaders when unset.
+func (es *IMAPEventSource) GetHeaders() []string {
+	if es != nil && es.Headers != nil {
+		return es.Headers
+	}
+	return DefaultIMAPHeaders
 }
 
 // SlackEventSource refers to event-source for Slack related events
