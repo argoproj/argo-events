@@ -2,7 +2,6 @@ package leaderelection
 
 import (
 	"context"
-	"crypto/tls"
 	"fmt"
 	"os"
 	"strings"
@@ -117,9 +116,12 @@ type natsEventBusElector struct {
 	tls         *aev1.TLSConfig
 }
 
-func (e *natsEventBusElector) RunOrDie(ctx context.Context, callbacks LeaderCallbacks) {
-	log := logging.FromContext(ctx)
-	ci := graft.ClusterInfo{Name: e.clusterName, Size: e.size}
+// natsOptions returns the options the elector connects to the event bus with.
+// TLS is only configured when the event bus has TLS settings, as the event bus
+// clients do: nats.go v1.56 treats any TLSConfig as requiring TLS, so setting
+// one for a plaintext bus (NATS Streaming, or JetStream without TLS) makes the
+// connection fail.
+func (e *natsEventBusElector) natsOptions() (nats.Options, error) {
 	opts := nats.GetDefaultOptions()
 	// Will never give up
 	opts.MaxReconnect = -1
@@ -135,13 +137,19 @@ func (e *natsEventBusElector) RunOrDie(ctx context.Context, callbacks LeaderCall
 	if e.tls != nil {
 		tlsConfig, err := sharedutil.GetTLSConfig(e.tls)
 		if err != nil {
-			log.Fatalw("failed to load tls configuration", zap.Error(err))
+			return nats.Options{}, fmt.Errorf("failed to load tls configuration: %w", err)
 		}
 		opts.TLSConfig = tlsConfig
-	} else {
-		opts.TLSConfig = &tls.Config{
-			InsecureSkipVerify: true,
-		}
+	}
+	return opts, nil
+}
+
+func (e *natsEventBusElector) RunOrDie(ctx context.Context, callbacks LeaderCallbacks) {
+	log := logging.FromContext(ctx)
+	ci := graft.ClusterInfo{Name: e.clusterName, Size: e.size}
+	opts, err := e.natsOptions()
+	if err != nil {
+		log.Fatalw("failed to build the event bus connection options", zap.Error(err))
 	}
 
 	rpc, err := graft.NewNatsRpc(&opts)
