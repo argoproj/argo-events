@@ -1,0 +1,31 @@
+apiVersion: argoproj.io/v1alpha1
+kind: EventSource
+metadata:
+  name: jira
+spec:
+  service:
+    ports:
+      - port: 12000
+        targetPort: 12000
+  jira:
+    example:
+      # Jira will send events to following port and endpoint
+      webhook:
+        # endpoint to listen to events on
+        endpoint: /jira
+        # port to run internal HTTP server on
+        port: "12000"
+        # HTTP request method to allow. In this case, only POST requests are accepted
+        method: POST
+      # webhookSecret refers to the K8s secret holding the secret configured on the Jira webhook.
+      # When set, every request must carry a valid X-Hub-Signature header.
+      webhookSecret:
+        # Name of the K8s secret that contains the webhook secret
+        name: jira-webhook
+        # Key within the K8s secret whose corresponding value (must be base64 encoded) is the webhook secret
+        key: secret
+      # events to accept, matched against the "webhookEvent" field of the payload. Empty accepts all events.
+      # Visit https://developer.atlassian.com/cloud/jira/platform/webhooks/#registering-events-for-a-webhook
+      events:
+        - jira:issue_created
+        - jira:issue_updated

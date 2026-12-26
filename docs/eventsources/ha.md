@@ -22,6 +22,7 @@ behaviors!**
 - Bitbucket Server
 - GitHub
 - GitLab
+- Jira
 - NetApp Storage GRID
 - Slack
 - Stripe

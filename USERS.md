@@ -24,6 +24,7 @@ Organizations below are **officially** using Argo Events. Please send a PR with 
 1. [Elastic](https://elastic.co/)
 1. [Enso Security](https://enso.security)
 1. [Fairwinds](https://fairwinds.com/)
+1. [Flock Freight](https://www.flockfreight.com/)
 1. [Gepardec](https://gepardec.com/)
 1. [GHGSat](https://www.ghgsat.com/)
 1. [Gllue](https://gllue.com/)
