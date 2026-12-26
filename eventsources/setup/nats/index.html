@@ -2208,7 +2208,7 @@
 <h2 id="setup">Setup<a class="headerlink" href="#setup" title="Permanent link">&para;</a></h2>
 <ol>
 <li>
-<p>Make sure to have NATS cluster deployed in the Kubernetes. If you don't have one already installed, please refer <a href="https://github.com/nats-io/nats-operator">https://github.com/nats-io/nats-operator</a> for details.</p>
+<p>Make sure to have NATS cluster deployed in the Kubernetes. If you don't have one already installed, please refer to the NATS Helm chart <a href="https://github.com/nats-io/k8s/tree/main/helm/charts/nats">https://github.com/nats-io/k8s/tree/main/helm/charts/nats</a> for details.</p>
 <p>NATS cluster setup for test purposes,</p>
 <div class="codehilite"><pre><span></span><code><span class="w"> </span><span class="nx">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="nx">v1</span>
 <span class="w"> </span><span class="nx">kind</span><span class="p">:</span><span class="w"> </span><span class="nx">Service</span>
@@ -2229,7 +2229,7 @@
 <span class="w">   </span><span class="o">-</span><span class="w"> </span><span class="nx">name</span><span class="p">:</span><span class="w"> </span><span class="nx">monitor</span>
 <span class="w">     </span><span class="nx">port</span><span class="p">:</span><span class="w"> </span><span class="mi">8222</span>
 <span class="w"> </span><span class="o">---</span>
-<span class="w"> </span><span class="nx">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="nx">apps</span><span class="o">/</span><span class="nx">v1beta1</span>
+<span class="w"> </span><span class="nx">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="nx">apps</span><span class="o">/</span><span class="nx">v1</span>
 <span class="w"> </span><span class="nx">kind</span><span class="p">:</span><span class="w"> </span><span class="nx">StatefulSet</span>
 <span class="w"> </span><span class="nx">metadata</span><span class="p">:</span>
 <span class="w">   </span><span class="nx">name</span><span class="p">:</span><span class="w"> </span><span class="nx">nats</span>
@@ -2239,6 +2239,9 @@
 <span class="w"> </span><span class="nx">spec</span><span class="p">:</span>
 <span class="w">   </span><span class="nx">serviceName</span><span class="p">:</span><span class="w"> </span><span class="nx">nats</span>
 <span class="w">   </span><span class="nx">replicas</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">   </span><span class="nx">selector</span><span class="p">:</span>
+<span class="w">     </span><span class="nx">matchLabels</span><span class="p">:</span>
+<span class="w">       </span><span class="nx">component</span><span class="p">:</span><span class="w"> </span><span class="nx">nats</span>
 <span class="w">   </span><span class="nx">template</span><span class="p">:</span>
 <span class="w">     </span><span class="nx">metadata</span><span class="p">:</span>
 <span class="w">       </span><span class="nx">labels</span><span class="p">:</span>

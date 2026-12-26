@@ -2265,13 +2265,17 @@
 <span class="w">    </span><span class="nx">app</span><span class="p">:</span><span class="w"> </span><span class="nx">nsq</span>
 <span class="w">    </span><span class="nx">component</span><span class="p">:</span><span class="w"> </span><span class="nx">nsqadmin</span>
 <span class="o">---</span>
-<span class="nx">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="nx">apps</span><span class="o">/</span><span class="nx">v1beta1</span>
+<span class="nx">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="nx">apps</span><span class="o">/</span><span class="nx">v1</span>
 <span class="nx">kind</span><span class="p">:</span><span class="w"> </span><span class="nx">StatefulSet</span>
 <span class="nx">metadata</span><span class="p">:</span>
 <span class="w">  </span><span class="nx">name</span><span class="p">:</span><span class="w"> </span><span class="nx">nsqlookupd</span>
 <span class="nx">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nx">serviceName</span><span class="p">:</span><span class="w"> </span><span class="s">"nsqlookupd"</span>
 <span class="w">  </span><span class="nx">replicas</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">  </span><span class="nx">selector</span><span class="p">:</span>
+<span class="w">    </span><span class="nx">matchLabels</span><span class="p">:</span>
+<span class="w">      </span><span class="nx">app</span><span class="p">:</span><span class="w"> </span><span class="nx">nsq</span>
+<span class="w">      </span><span class="nx">component</span><span class="p">:</span><span class="w"> </span><span class="nx">nsqlookupd</span>
 <span class="w">  </span><span class="nx">updateStrategy</span><span class="p">:</span>
 <span class="w">    </span><span class="k">type</span><span class="p">:</span><span class="w"> </span><span class="nx">RollingUpdate</span>
 <span class="w">  </span><span class="nx">template</span><span class="p">:</span>
@@ -2307,7 +2311,7 @@
 <span class="w">            </span><span class="o">-</span><span class="w"> </span><span class="o">/</span><span class="nx">nsqlookupd</span>
 <span class="w">      </span><span class="nx">terminationGracePeriodSeconds</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span>
 <span class="o">---</span>
-<span class="nx">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="nx">apps</span><span class="o">/</span><span class="nx">v1beta1</span>
+<span class="nx">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="nx">apps</span><span class="o">/</span><span class="nx">v1</span>
 <span class="nx">kind</span><span class="p">:</span><span class="w"> </span><span class="nx">Deployment</span>
 <span class="nx">metadata</span><span class="p">:</span>
 <span class="w">  </span><span class="nx">name</span><span class="p">:</span><span class="w"> </span><span class="nx">nsqd</span>
@@ -2367,12 +2371,16 @@
 <span class="w">        </span><span class="o">-</span><span class="w"> </span><span class="nx">name</span><span class="p">:</span><span class="w"> </span><span class="nx">datadir</span>
 <span class="w">          </span><span class="nx">emptyDir</span><span class="p">:</span><span class="w"> </span><span class="p">{}</span>
 <span class="o">---</span>
-<span class="nx">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="nx">extensions</span><span class="o">/</span><span class="nx">v1beta1</span>
+<span class="nx">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="nx">apps</span><span class="o">/</span><span class="nx">v1</span>
 <span class="nx">kind</span><span class="p">:</span><span class="w"> </span><span class="nx">Deployment</span>
 <span class="nx">metadata</span><span class="p">:</span>
 <span class="w">  </span><span class="nx">name</span><span class="p">:</span><span class="w"> </span><span class="nx">nsqadmin</span>
 <span class="nx">spec</span><span class="p">:</span>
 <span class="w">  </span><span class="nx">replicas</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">  </span><span class="nx">selector</span><span class="p">:</span>
+<span class="w">    </span><span class="nx">matchLabels</span><span class="p">:</span>
+<span class="w">      </span><span class="nx">app</span><span class="p">:</span><span class="w"> </span><span class="nx">nsq</span>
+<span class="w">      </span><span class="nx">component</span><span class="p">:</span><span class="w"> </span><span class="nx">nsqadmin</span>
 <span class="w">  </span><span class="nx">template</span><span class="p">:</span>
 <span class="w">    </span><span class="nx">metadata</span><span class="p">:</span>
 <span class="w">      </span><span class="nx">labels</span><span class="p">:</span>
