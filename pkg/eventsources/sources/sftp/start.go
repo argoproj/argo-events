@@ -200,14 +200,12 @@ func (el *EventListener) listenEvents(ctx context.Context, sftpClient *sftp.Clie
 		return nil
 	}
 
-	pollIntervalDuration := time.Second * 10
-	if d, err := time.ParseDuration(sftpEventSource.PollIntervalDuration); err != nil {
-		pollIntervalDuration = d
-	} else {
-		log.Errorw("failed parsing poll interval duration.. falling back to %s: %w", pollIntervalDuration.String(), err)
+	pollIntervalDuration, err := parsePollIntervalDuration(sftpEventSource.PollIntervalDuration)
+	if err != nil {
+		log.Errorw("failed parsing poll interval duration, falling back to the default", zap.String("default", pollIntervalDuration.String()), zap.Error(err))
 	}
 
-	log.Info("listening to sftp notifications... polling interval %s", pollIntervalDuration.String())
+	log.Infof("listening to sftp notifications... polling interval %s", pollIntervalDuration.String())
 	for {
 		select {
 		case <-time.After(pollIntervalDuration):
@@ -247,6 +245,21 @@ func (el *EventListener) listenEvents(ctx context.Context, sftpClient *sftp.Clie
 			return nil
 		}
 	}
+}
+
+const defaultPollIntervalDuration = 10 * time.Second
+
+// parsePollIntervalDuration returns the configured poll interval, or the
+// default one when it is not set or cannot be parsed.
+func parsePollIntervalDuration(interval string) (time.Duration, error) {
+	if interval == "" {
+		return defaultPollIntervalDuration, nil
+	}
+	d, err := time.ParseDuration(interval)
+	if err != nil {
+		return defaultPollIntervalDuration, err
+	}
+	return d, nil
 }
 
 func sftpNonDirFiles(sftpClient *sftp.Client, dir string) ([]fs.FileInfo, error) {
