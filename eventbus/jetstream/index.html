@@ -2393,11 +2393,21 @@ cluster and want Argo Events to connect to it as a client.</p>
 <h4 id="authentication">Authentication<a class="headerlink" href="#authentication" title="Permanent link">&para;</a></h4>
 <p>The <code>accessSecret</code> field references a Kubernetes Secret containing the
 credentials used to authenticate with the NATS server. When specified, Argo
-Events uses basic (password) authentication. The Secret key should contain the
-<strong>NATS password or token</strong> as a plain string.</p>
+Events uses basic (username and password) authentication.</p>
+<p>The referenced Secret key is mounted into the EventSource and Sensor pods as
+<code>auth.yaml</code> and parsed as YAML, so it must contain a YAML document with
+<code>username</code> and <code>password</code> fields, not a plain password string:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">username</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">argo-events</span>
+<span class="nt">password</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">my-nats-password</span>
+</code></pre></div>
 <p>For example, create the Secret:</p>
-<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>nats-auth<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--from-literal<span class="o">=</span><span class="nv">password</span><span class="o">=</span>my-nats-password<span class="w"> </span><span class="se">\</span>
+<div class="highlight"><pre><span></span><code>cat<span class="w"> </span><span class="s">&lt;&lt;EOF &gt; auth.yaml</span>
+<span class="s">username: argo-events</span>
+<span class="s">password: my-nats-password</span>
+<span class="s">EOF</span>
+
+kubectl<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>nats-auth<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--from-file<span class="o">=</span>auth.yaml<span class="o">=</span>auth.yaml<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-n<span class="w"> </span>argo-events
 </code></pre></div>
 <p>Then reference it in the EventBus:</p>
@@ -2406,7 +2416,7 @@ Events uses basic (password) authentication. The Secret key should contain the
 <span class="w">    </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nats://my-nats-server:4222</span>
 <span class="w">    </span><span class="nt">accessSecret</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nats-auth</span>
-<span class="w">      </span><span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">password</span>
+<span class="w">      </span><span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">auth.yaml</span>
 </code></pre></div>
 <p>If your NATS server does not require authentication (e.g., running in a
 service mesh that provides mTLS, or in a development environment), you can
