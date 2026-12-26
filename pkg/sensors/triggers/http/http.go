@@ -161,7 +161,10 @@ func (t *HTTPTrigger) Execute(ctx context.Context, events map[string]*v1alpha1.E
 			if err != nil {
 				return nil, fmt.Errorf("failed to resolve the value for dynamicHeader %s, %w", dynamic.Dest, err)
 			}
-			// N.B - Removed 'if' clause - flagged by linter as not required,
+			// The event of the dependency is missing and there is no default value
+			if value == nil {
+				continue
+			}
 			request.Header[dynamic.Dest] = []string{*value}
 		}
 	}
