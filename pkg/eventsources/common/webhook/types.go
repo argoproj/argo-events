@@ -19,6 +19,7 @@ package webhook
 import (
 	"net/http"
 	"sync"
+	"sync/atomic"
 
 	"github.com/gorilla/mux"
 	"go.uber.org/zap"
@@ -66,12 +67,12 @@ type Route struct {
 	EventSourceName string
 	// EventName refers to event name
 	EventName string
-	// active determines whether the route is active and ready to process incoming requets
-	// or it is an inactive route
-	Active bool
+	// Active determines whether the route is active and ready to process incoming requests
+	// or it is an inactive route. It is read by the request handlers while the route is started or stopped.
+	Active atomic.Bool
 	// data channel to receive data on this endpoint
 	DispatchChan chan *Dispatch
-	// Stop channel to signal the end of the event source.
+	// StopChan is closed to signal the end of the event source.
 	StopChan chan struct{}
 
 	Metrics *metrics.Metrics

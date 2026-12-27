@@ -34,7 +34,7 @@ func FuzzGithubEventsource(f *testing.F) {
 			route:             fRoute,
 			githubEventSource: &v1alpha1.GithubEventSource{},
 		}
-		router.route.Active = true
+		router.route.Active.Store(true)
 		writer := &webhook.FakeHttpWriter{}
 		r := &http.Request{
 			Body: io.NopCloser(bytes.NewReader(data)),

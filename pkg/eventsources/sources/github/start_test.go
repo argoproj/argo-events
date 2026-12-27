@@ -79,7 +79,7 @@ func TestRouteActiveHandler(t *testing.T) {
 			convey.So(writer.HeaderStatus, convey.ShouldEqual, http.StatusBadRequest)
 
 			convey.Convey("Active route should return success", func() {
-				route.Active = true
+				route.Active.Store(true)
 
 				router.HandleRoute(writer, &http.Request{
 					Body: io.NopCloser(bytes.NewReader(body)),
@@ -126,7 +126,7 @@ func TestRouteActiveHandlerDeprecated(t *testing.T) {
 			convey.So(writer.HeaderStatus, convey.ShouldEqual, http.StatusBadRequest)
 
 			convey.Convey("Active route should return success", func() {
-				route.Active = true
+				route.Active.Store(true)
 
 				router.HandleRoute(writer, &http.Request{
 					Body: io.NopCloser(bytes.NewReader(body)),

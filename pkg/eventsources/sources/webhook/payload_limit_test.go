@@ -16,7 +16,7 @@ func TestFormPayloadRespectsDefaultMaxPayloadSize(t *testing.T) {
 	context := *route.Context
 	route.Context = &context
 	route.Context.Method = http.MethodPost
-	route.Active = true
+	route.Active.Store(true)
 	router := &Router{route: route}
 
 	server := httptest.NewServer(http.HandlerFunc(router.HandleRoute))

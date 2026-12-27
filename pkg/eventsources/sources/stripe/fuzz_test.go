@@ -34,7 +34,7 @@ func FuzzStripeEventsource(f *testing.F) {
 			route:             fRoute,
 			stripeEventSource: &v1alpha1.StripeEventSource{},
 		}
-		router.route.Active = true
+		router.route.Active.Store(true)
 		writer := &webhook.FakeHttpWriter{}
 		r := &http.Request{
 			Body: io.NopCloser(bytes.NewReader(data)),

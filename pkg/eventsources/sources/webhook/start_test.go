@@ -23,7 +23,7 @@ func TestHandleRoute(t *testing.T) {
 		convey.Convey("Test Get method with query parameters", func() {
 			url, _ := url.Parse("http://example.com/fake?aaa=b%20b&ccc=d%20d")
 			out := make(chan *webhook.Dispatch)
-			router.route.Active = true
+			router.route.Active.Store(true)
 			router.route.Context.Method = http.MethodGet
 
 			go func() {
@@ -43,7 +43,7 @@ func TestHandleRoute(t *testing.T) {
 		convey.Convey("Test Get method without query parameter", func() {
 			url, _ := url.Parse("http://example.com/fake")
 			out := make(chan *webhook.Dispatch)
-			router.route.Active = true
+			router.route.Active.Store(true)
 			router.route.Context.Method = http.MethodGet
 
 			go func() {
@@ -64,7 +64,7 @@ func TestHandleRoute(t *testing.T) {
 			payload := []byte(`aaa=b%20b&ccc=d%20d`)
 
 			out := make(chan webhook.Dispatch)
-			router.route.Active = true
+			router.route.Active.Store(true)
 			router.route.Context.Method = http.MethodPost
 
 			go func() {
@@ -92,7 +92,7 @@ func TestHandleRoute(t *testing.T) {
 			payload := []byte(`{"aaa":["b b"],"ccc":["d d"]}`)
 
 			out := make(chan webhook.Dispatch)
-			router.route.Active = true
+			router.route.Active.Store(true)
 			router.route.Context.Method = http.MethodPost
 
 			go func() {

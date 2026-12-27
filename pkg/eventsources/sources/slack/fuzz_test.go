@@ -34,7 +34,7 @@ func FuzzSlackEventsource(f *testing.F) {
 			route:            fRoute,
 			slackEventSource: &v1alpha1.SlackEventSource{},
 		}
-		router.route.Active = true
+		router.route.Active.Store(true)
 		writer := &webhook.FakeHttpWriter{}
 		r := &http.Request{
 			Body: io.NopCloser(bytes.NewReader(data)),

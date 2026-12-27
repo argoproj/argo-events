@@ -132,7 +132,7 @@ func (router *Router) HandleRoute(writer http.ResponseWriter, request *http.Requ
 
 	logger.Info("processing incoming request...")
 
-	if !route.Active {
+	if !route.Active.Load() {
 		logger.Warn("endpoint is inactive, won't process the request")
 		sharedutil.SendErrorResponse(writer, "inactive endpoint")
 		return
