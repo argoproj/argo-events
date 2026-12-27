@@ -50,7 +50,6 @@ func NewRoute(hookContext *v1alpha1.WebhookContext, logger *zap.SugaredLogger, e
 		Logger:          logger,
 		EventSourceName: eventSourceName,
 		EventName:       eventName,
-		Active:          false,
 		DispatchChan:    make(chan *Dispatch),
 		StartCh:         make(chan struct{}),
 		StopChan:        make(chan struct{}),
@@ -61,7 +60,14 @@ func NewRoute(hookContext *v1alpha1.WebhookContext, logger *zap.SugaredLogger, e
 func DispatchEvent(route *Route, data []byte, logger *zap.SugaredLogger, writer http.ResponseWriter) {
 	logger.Info("dispatching event on route's dispatch channel...")
 	successChan := make(chan bool)
-	route.DispatchChan <- &Dispatch{Data: data, SuccessChan: successChan}
+	select {
+	case route.DispatchChan <- &Dispatch{Data: data, SuccessChan: successChan}:
+	case <-route.StopChan:
+		// nothing reads from the dispatch channel anymore
+		logger.Info("route is stopped, won't dispatch the event")
+		sharedutil.SendInternalErrorResponse(writer, "endpoint is inactive")
+		return
+	}
 	if <-successChan {
 		logger.Info("successfully dispatched the request to the event bus")
 		sharedutil.SendSuccessResponse(writer, "success")
@@ -82,7 +88,7 @@ func ProcessRouteStatus(ctrl *Controller) {
 			router.GetRoute().StartCh <- struct{}{}
 
 		case router := <-ctrl.RouteDeactivateChan:
-			router.GetRoute().Active = false
+			router.GetRoute().Active.Store(false)
 		}
 	}
 }
@@ -219,7 +225,7 @@ func activateRoute(router Router, controller *Controller) {
 	// start a http server before marking the route as ready
 	<-route.StartCh
 
-	route.Active = true
+	route.Active.Store(true)
 	route.Logger.With(logging.LabelPort, route.Context.Port, logging.LabelEndpoint, route.Context.Endpoint).Info("route is activated")
 }
 
@@ -266,10 +272,17 @@ func ManageRoute(ctx context.Context, router Router, controller *Controller, dis
 	}
 
 	logger.Info("listening to payloads for the route...")
-	go manageRouteChannels(router, dispatch)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		manageRouteChannels(router, dispatch)
+	}()
 
 	defer func() {
-		route.StopChan <- struct{}{}
+		// closing the channel, instead of sending to it, also releases the requests that wait to dispatch an event
+		close(route.StopChan)
+		// let the event that is being dispatched finish
+		<-done
 	}()
 
 	logger.Info("activating the route...")

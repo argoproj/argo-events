@@ -34,7 +34,7 @@ func FuzzAWSSNSsource(f *testing.F) {
 			Route:       fRoute,
 			eventSource: &v1alpha1.SNSEventSource{},
 		}
-		router.Route.Active = true
+		router.Route.Active.Store(true)
 		writer := &webhook.FakeHttpWriter{}
 		r := &http.Request{
 			Body: io.NopCloser(bytes.NewReader(data)),
