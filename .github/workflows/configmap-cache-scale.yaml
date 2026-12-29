@@ -3,6 +3,10 @@ on:
   push:
     branches:
       - "validation/configmap-cache-scale"
+    paths-ignore:
+      - "**/*_test.go"
+      - "hack/configmap-cache-validation/*.md"
+      - ".github/workflows/configmap-cache-scale.yaml"
 
 permissions:
   contents: read

@@ -1,6 +1,6 @@
 # ConfigMap cache scale validation (fork only)
 
-This branch is **not the upstream PR head**. The fix stays at `fix/configmap-informer-cache`, pinned to `cb047d312ec0efd6db64c4626aab0bc6aa6c4bd4`. Baseline is `57185e782f11b8f5b9e9fa7a9d7558619c168d3f`.
+This branch is **not the upstream PR head**. The upstream fix stays at `fix/configmap-informer-cache` (current `4e5667e6665754b295ac61852602773372211c7d`). The already-running benchmark is pinned to `cb047d312ec0efd6db64c4626aab0bc6aa6c4bd4`; the subsequent commit changes only test string constants, not production code. Baseline is `57185e782f11b8f5b9e9fa7a9d7558619c168d3f`.
 
 ## Run on a disposable local environment
 
@@ -28,7 +28,7 @@ A baseline OOM can be an observed result (not a failure of the fixed build); une
 
 ## CI
 
-The validation branch's push-only benchmark workflow runs separately from the upstream fix. The community's original CI is also triggered on that branch; no workflow changes are included on the upstream fix branch. GitHub Actions on the fork must be enabled. The first run may require approval. If this environment lacks Actions, execute the above locally and retain the generated files.
+The validation branch's push-only benchmark workflow runs separately from the upstream fix. The community's original CI is also triggered on that branch; no workflow changes are included on the upstream fix branch. The initial CI and benchmark workflows have started successfully. Test-only and documentation changes trigger the community CI without restarting a long-running benchmark. If this environment lacks Actions, execute the above locally and retain the generated files.
 
 ## Upstream submission
 

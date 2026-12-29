@@ -17,7 +17,7 @@ This change:
 - [ ] Go compilation, lint, unit tests and existing functional CI.
 - [ ] Real Kubernetes reproduction and before/after memory profile with increasing unrelated ConfigMap counts.
 
-The current editor environment does not provide the Go compiler or a Kubernetes test cluster. The new regression tests have **not yet been executed**. This upstream draft is for CI and review; it does not claim an observed memory reduction. A corresponding issue is pending because issue creation through the current integration returned HTTP 403.
+The original fork validation Codegen job passed; the initial lint job reported repeated test literals (goconst), addressed in the follow-up test-only commit. Remaining CI and the benchmark are pending. This upstream draft is for CI and review; it does not claim an observed memory reduction. A corresponding issue is pending because issue creation through the current integration returned HTTP 403.
 
 Checklist:
 

@@ -391,7 +391,7 @@ func TestJetStreamConfigMapManagementLabelsRestored(t *testing.T) {
 	cm := &corev1.ConfigMap{}
 	require.NoError(t, cl.Get(ctx, key, cm))
 	wantData := cm.DeepCopy().Data
-	cm.Labels = map[string]string{"custom": "preserved"}
+	cm.Labels = map[string]string{testConfigMapCustomLabel: testConfigMapPreservedValue}
 	require.NoError(t, cl.Update(ctx, cm))
 
 	require.NoError(t, i.createConfigMap(ctx))
@@ -399,15 +399,15 @@ func TestJetStreamConfigMapManagementLabelsRestored(t *testing.T) {
 	for label, value := range getLabels(bus) {
 		assert.Equal(t, value, cm.Labels[label])
 	}
-	assert.Equal(t, "preserved", cm.Labels["custom"])
+	assert.Equal(t, testConfigMapPreservedValue, cm.Labels[testConfigMapCustomLabel])
 	assert.Equal(t, wantData, cm.Data)
 
 	// A ConfigMap with the same name but another owner must not receive
 	// our management labels.
 	cm.OwnerReferences[0].UID = "different-bus-uid"
-	cm.Labels = map[string]string{"custom": "foreign"}
+	cm.Labels = map[string]string{testConfigMapCustomLabel: testConfigMapForeignValue}
 	require.NoError(t, cl.Update(ctx, cm))
 	require.NoError(t, i.createConfigMap(ctx))
 	require.NoError(t, cl.Get(ctx, key, cm))
-	assert.Equal(t, map[string]string{"custom": "foreign"}, cm.Labels)
+	assert.Equal(t, map[string]string{testConfigMapCustomLabel: testConfigMapForeignValue}, cm.Labels)
 }
