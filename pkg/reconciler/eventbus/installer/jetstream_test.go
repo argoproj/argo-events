@@ -7,6 +7,7 @@ import (
 
 	"github.com/argoproj/argo-events/pkg/apis/events/v1alpha1"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"go.uber.org/zap/zaptest"
 	appv1 "k8s.io/api/apps/v1"
 	corev1 "k8s.io/api/core/v1"
@@ -371,4 +372,42 @@ func Test_JSBufferGetReplicas(t *testing.T) {
 	five := int32(5)
 	s.Replicas = &five
 	assert.Equal(t, 5, s.GetReplicas())
+}
+
+func TestJetStreamConfigMapManagementLabelsRestored(t *testing.T) {
+	ctx := context.Background()
+	bus := testJetStreamEventBus.DeepCopy()
+	bus.UID = "test-bus-uid"
+	cl := fake.NewClientBuilder().Build()
+	i := &jetStreamInstaller{
+		client:   cl,
+		eventBus: bus,
+		config:   fakeConfig,
+		labels:   getLabels(bus),
+		logger:   zaptest.NewLogger(t).Sugar(),
+	}
+	require.NoError(t, i.createConfigMap(ctx))
+	key := types.NamespacedName{Namespace: bus.Namespace, Name: generateJetStreamConfigMapName(bus)}
+	cm := &corev1.ConfigMap{}
+	require.NoError(t, cl.Get(ctx, key, cm))
+	wantData := cm.DeepCopy().Data
+	cm.Labels = map[string]string{"custom": "preserved"}
+	require.NoError(t, cl.Update(ctx, cm))
+
+	require.NoError(t, i.createConfigMap(ctx))
+	require.NoError(t, cl.Get(ctx, key, cm))
+	for label, value := range getLabels(bus) {
+		assert.Equal(t, value, cm.Labels[label])
+	}
+	assert.Equal(t, "preserved", cm.Labels["custom"])
+	assert.Equal(t, wantData, cm.Data)
+
+	// A ConfigMap with the same name but another owner must not receive
+	// our management labels.
+	cm.OwnerReferences[0].UID = "different-bus-uid"
+	cm.Labels = map[string]string{"custom": "foreign"}
+	require.NoError(t, cl.Update(ctx, cm))
+	require.NoError(t, i.createConfigMap(ctx))
+	require.NoError(t, cl.Get(ctx, key, cm))
+	assert.Equal(t, map[string]string{"custom": "foreign"}, cm.Labels)
 }

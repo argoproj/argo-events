@@ -734,9 +734,22 @@ func (r *jetStreamInstaller) createConfigMap(ctx context.Context) error {
 			return fmt.Errorf("failed to check if jetstream configmap is existing, err: %w", err)
 		}
 	}
+	// Repair management labels on owned objects even when their data hash
+	// is unchanged. Otherwise a label change could remove the object from
+	// the filtered informer permanently.
+	changed := false
+	if metav1.IsControlledBy(old, r.eventBus) {
+		changed = restoreConfigMapLabels(old, r.labels)
+	}
 	if old.GetAnnotations()[v1alpha1.AnnotationResourceSpecHash] != hash {
+		if old.Annotations == nil {
+			old.Annotations = make(map[string]string)
+		}
 		old.Annotations[v1alpha1.AnnotationResourceSpecHash] = hash
 		old.Data = data
+		changed = true
+	}
+	if changed {
 		if err := r.client.Update(ctx, old); err != nil {
 			return fmt.Errorf("failed to update jetstream configmap, err: %w", err)
 		}
