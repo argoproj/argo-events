@@ -1,0 +1,36 @@
+name: ConfigMap cache scale (fork validation)
+on:
+  push:
+    branches:
+      - "validation/configmap-cache-scale"
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout validation branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Install pinned Kind
+        run: |
+          go install sigs.k8s.io/kind@v0.30.0
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: Run benchmark
+        run: |
+          python3 hack/configmap-cache-validation/benchmark.py --output configmap-cache-results
+      - name: Upload raw measurements and diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: configmap-cache-scale-results
+          path: configmap-cache-results/
+          if-no-files-found: warn

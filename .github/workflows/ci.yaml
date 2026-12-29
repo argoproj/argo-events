@@ -4,6 +4,7 @@ on:
     branches:
       - "master"
       - "release-*"
+      - "validation/configmap-cache-scale"
   pull_request:
     branches:
       - "master"
