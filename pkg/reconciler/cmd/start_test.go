@@ -93,7 +93,8 @@ func TestControllerCacheListWatch(t *testing.T) {
 			scheme := runtime.NewScheme()
 			require.NoError(t, corev1.AddToScheme(scheme))
 			mapper := meta.NewDefaultRESTMapper([]schema.GroupVersion{corev1.SchemeGroupVersion})
-			mapper.Add(corev1.SchemeGroupVersion.WithKind(tc.kind), meta.RESTScopeNamespace)
+			mapper.Add(corev1.SchemeGroupVersion.WithKind("ConfigMap"), meta.RESTScopeNamespace)
+			mapper.Add(corev1.SchemeGroupVersion.WithKind("Service"), meta.RESTScopeNamespace)
 
 			// Exercise controller-runtime's real ListWatch against an HTTP
 			// endpoint, not just the cache options or an in-memory fake client.
