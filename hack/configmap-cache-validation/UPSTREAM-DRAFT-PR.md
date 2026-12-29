@@ -14,10 +14,22 @@ This change:
 
 - [x] Inspected relevant upstream controller and installer code at `57185e782f11b8f5b9e9fa7a9d7558619c168d3f`.
 - [x] `git diff --check` on the changed files.
-- [ ] Go compilation, lint, unit tests and existing functional CI.
-- [ ] Real Kubernetes reproduction and before/after memory profile with increasing unrelated ConfigMap counts.
+- [x] Go compilation, lint, unit tests, code generation, and E2E tests for STAN, JetStream and Kafka passed: [community CI](https://github.com/menglingwei/argo-events/actions/runs/52428730744).
+- [x] Actual Kubernetes controlled before/after memory benchmark passed.
 
-The original fork validation Codegen job passed; the initial lint job reported repeated test literals (goconst), addressed in the follow-up test-only commit. The first unit run passed both ConfigMap request-selector tests and the STAN/JetStream management-label tests, but the Service test fixture was missing the ConfigMap REST mapping. The fixture now registers both types. Revalidation and the benchmark are pending. This upstream draft is for CI and review; it does not claim an observed memory reduction. A corresponding issue is pending because issue creation through the current integration returned HTTP 403.
+**Measured reproduction (Kubernetes v1.34.0, kind v0.30.0, JetStream EventBus)**
+
+Two isolated kind clusters were used with identical workloads and a 1 GiB controller-manager limit. Each unrelated ConfigMap had 16 KiB of data. At each scale, the controller was restarted, cache synchronization was allowed to settle, EventBus ConfigMap recreation was checked, and five container working-set samples were collected at 10-second intervals. Median working set:
+
+| Unrelated ConfigMaps | Upstream (MiB) | Fixed (MiB) | Reduction |
+|---:|---:|---:|---:|
+| 0 | 20.18 | 20.94 | -3.77% |
+| 1,000 | 49.10 | 20.62 | 58.00% |
+| 5,000 | 151.61 | 20.68 | 86.36% |
+| 10,000 | 259.82 | 20.50 | 92.11% |
+
+All eight stages passed. No OOMKilled occurred at this 1 GiB limit, and all 40 samples reported zero controller restarts; the experiment establishes the excessive memory scaling, not an OOM threshold. Baseline: `57185e782f11b8f5b9e9fa7a9d7558619c168d3f`. Fixed production code: `cb047d312ec0efd6db64c4626aab0bc6aa6c4bd4` (later changes were test-only). [Raw benchmark logs and CSV artifact](https://github.com/menglingwei/argo-events/actions/runs/52427601042), [reproduction script](https://github.com/menglingwei/argo-events/tree/validation/configmap-cache-scale/hack/configmap-cache-validation).
+
 
 Checklist:
 

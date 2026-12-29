@@ -1,0 +1,9 @@
+variant,configmaps,status,detail,samples,median_working_set_mib,max_working_set_mib
+baseline,0,PASS,,5,20.18,20.25
+baseline,1000,PASS,,5,49.1,49.38
+baseline,5000,PASS,,5,151.61,151.62
+baseline,10000,PASS,,5,259.82,260.3
+fixed,0,PASS,,5,20.94,21.66
+fixed,1000,PASS,,5,20.62,20.89
+fixed,5000,PASS,,5,20.68,20.7
+fixed,10000,PASS,,5,20.5,20.55

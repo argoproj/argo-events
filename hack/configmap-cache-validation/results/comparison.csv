@@ -1,0 +1,5 @@
+configmaps,baseline_status,fixed_status,baseline_median_mib,fixed_median_mib,reduction_percent
+0,PASS,PASS,20.18,20.94,-3.77
+1000,PASS,PASS,49.1,20.62,58.0
+5000,PASS,PASS,151.61,20.68,86.36
+10000,PASS,PASS,259.82,20.5,92.11

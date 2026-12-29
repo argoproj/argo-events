@@ -1,0 +1,18 @@
+{
+  "base": "57185e782f11b8f5b9e9fa7a9d7558619c168d3f",
+  "fix": "cb047d312ec0efd6db64c4626aab0bc6aa6c4bd4",
+  "counts": [
+    0,
+    1000,
+    5000,
+    10000
+  ],
+  "payload_bytes": 16384,
+  "workers": 4,
+  "samples": 5,
+  "interval": 10,
+  "settle": 30,
+  "memory_limit": "1Gi",
+  "node_image": "",
+  "output": "configmap-cache-results"
+}
