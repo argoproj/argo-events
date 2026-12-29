@@ -45,3 +45,22 @@ func Test_httpNotification_verifySigningCertUrl(t *testing.T) {
 		})
 	}
 }
+
+func Test_signatureAlgorithm(t *testing.T) {
+	tests := map[string]struct {
+		version string
+		wantErr bool
+	}{
+		"version 1": {"1", false},
+		"version 2": {"2", false},
+		"empty":     {"", true},
+		"version 3": {"3", true},
+	}
+	for name, tt := range tests {
+		t.Run(name, func(t *testing.T) {
+			if _, err := signatureAlgorithm(tt.version); (err != nil) != tt.wantErr {
+				t.Errorf("signatureAlgorithm(%q) error = %v, wantErr %v", tt.version, err, tt.wantErr)
+			}
+		})
+	}
+}

@@ -54,6 +54,9 @@ type Router struct {
 	client *bitbucketv2.Client
 	// bitbucketEventSource is the event source that holds information to consume events from Bitbucket
 	bitbucketEventSource *v1alpha1.BitbucketEventSource
+	// hookSecret is the Bitbucket Cloud webhook secret used to verify
+	// the X-Hub-Signature header and set on webhooks this source creates
+	hookSecret string
 	// hookIDs is a map of webhook IDs
 	// (owner+","+repoSlug) -> hook ID
 	// Bitbucket API docs:

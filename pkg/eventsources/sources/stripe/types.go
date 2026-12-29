@@ -36,4 +36,8 @@ type Router struct {
 	route *webhook.Route
 	// stripeEventSource is the event source which refers to configuration required to consume events from stripe
 	stripeEventSource *v1alpha1.StripeEventSource
+	// signingSecret is the Stripe webhook signing secret used to verify
+	// the Stripe-Signature header, loaded from the configured secret or
+	// retained from a webhook endpoint this source created
+	signingSecret string
 }

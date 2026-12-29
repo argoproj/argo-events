@@ -25,6 +25,7 @@ import (
 	"time"
 
 	stripe "github.com/stripe/stripe-go"
+	stripewebhook "github.com/stripe/stripe-go/webhook"
 	"github.com/stripe/stripe-go/webhookendpoint"
 	"go.uber.org/zap"
 
@@ -105,7 +106,19 @@ func (rc *Router) HandleRoute(writer http.ResponseWriter, request *http.Request)
 	}
 
 	var event *stripe.Event
-	if err := json.Unmarshal(payload, &event); err != nil {
+	if rc.signingSecret != "" {
+		// A signing secret is configured: verify the Stripe-Signature
+		// header against the raw body before the event is trusted;
+		// the event is parsed only after verification succeeds.
+		verifiedEvent, err := verifyStripeEvent(payload, request.Header.Get("Stripe-Signature"), rc.signingSecret)
+		if err != nil {
+			logger.Errorw("failed to verify stripe signature", zap.Error(err))
+			sharedutil.SendErrorResponse(writer, "failed to verify stripe signature")
+			route.Metrics.EventProcessingFailed(route.EventSourceName, route.EventName)
+			return
+		}
+		event = verifiedEvent
+	} else if err := json.Unmarshal(payload, &event); err != nil {
 		logger.Errorw("failed to parse request body", zap.Error(err))
 		sharedutil.SendErrorResponse(writer, "failed to parse the event")
 		route.Metrics.EventProcessingFailed(route.EventSourceName, route.EventName)
@@ -165,6 +178,12 @@ func (rc *Router) PostActivate() error {
 			return err
 		}
 		logger.With("endpoint-id", endpoint.ID).Info("new stripe webhook endpoint created")
+		if rc.stripeEventSource.SigningSecret == nil && endpoint.Secret != "" {
+			// Retain the signing secret Stripe issued for the endpoint
+			// created above so incoming events can be verified with it.
+			rc.signingSecret = endpoint.Secret
+			logger.Info("retained the stripe webhook signing secret for signature verification")
+		}
 	}
 	return nil
 }
@@ -172,6 +191,17 @@ func (rc *Router) PostActivate() error {
 // PostInactivate performs operations after the route is inactivated
 func (rc *Router) PostInactivate() error {
 	return nil
+}
+
+// verifyStripeEvent verifies the Stripe-Signature header against the raw
+// payload with the configured signing secret and returns the parsed event
+// only if verification succeeds.
+func verifyStripeEvent(payload []byte, signatureHeader, signingSecret string) (*stripe.Event, error) {
+	event, err := stripewebhook.ConstructEvent(payload, signatureHeader, signingSecret)
+	if err != nil {
+		return nil, err
+	}
+	return &event, nil
 }
 
 func filterEvent(event *stripe.Event, filters []string) bool {
@@ -196,8 +226,17 @@ func (el *EventListener) StartListening(ctx context.Context, dispatch func([]byt
 	stripeEventSource := &el.StripeEventSource
 	route := webhook.NewRoute(stripeEventSource.Webhook, log, el.GetEventSourceName(), el.GetEventName(), el.Metrics)
 
-	return webhook.ManageRoute(ctx, &Router{
+	router := &Router{
 		route:             route,
 		stripeEventSource: stripeEventSource,
-	}, controller, dispatch)
+	}
+	if stripeEventSource.SigningSecret != nil {
+		signingSecret, err := sharedutil.GetSecretFromVolume(stripeEventSource.SigningSecret)
+		if err != nil {
+			return fmt.Errorf("failed to get stripe signing secret, %w", err)
+		}
+		router.signingSecret = signingSecret
+	}
+
+	return webhook.ManageRoute(ctx, router, controller, dispatch)
 }

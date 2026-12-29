@@ -11,6 +11,10 @@ spec:
     example:
       # arn of SNS topic
       topicArn: arn:aws:sns:us-east-1:XXXXXXXX:test
+      # SNS signature verification is on by default and notifications are
+      # bound to the topicArn above. Do not set the following field outside
+      # local SNS emulators or other unsigned test endpoints.
+      # unsafeSkipSignatureVerification: true
       # hook contains configuration for the HTTP server running in the event-source.
       # AWS will send events to following port and endpoint
       webhook:
