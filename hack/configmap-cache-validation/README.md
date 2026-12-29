@@ -1,6 +1,6 @@
 # ConfigMap cache scale validation (fork only)
 
-This branch is **not the upstream PR head**. The upstream fix stays at `fix/configmap-informer-cache` (current `4e5667e6665754b295ac61852602773372211c7d`). The already-running benchmark is pinned to `cb047d312ec0efd6db64c4626aab0bc6aa6c4bd4`; the subsequent commit changes only test string constants, not production code. Baseline is `57185e782f11b8f5b9e9fa7a9d7558619c168d3f`.
+This branch is **not the upstream PR head**. The upstream fix stays at `fix/configmap-informer-cache` (current `72328b901dd9af4c63ac4c987bc5eb0acfeefb9e`). The already-running benchmark is pinned to `cb047d312ec0efd6db64c4626aab0bc6aa6c4bd4`; the subsequent commits change only test string constants and RESTMapper fixture setup, not production code. Baseline is `57185e782f11b8f5b9e9fa7a9d7558619c168d3f`.
 
 ## Run on a disposable local environment
 

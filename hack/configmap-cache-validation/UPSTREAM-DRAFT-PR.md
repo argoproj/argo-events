@@ -17,7 +17,7 @@ This change:
 - [ ] Go compilation, lint, unit tests and existing functional CI.
 - [ ] Real Kubernetes reproduction and before/after memory profile with increasing unrelated ConfigMap counts.
 
-The original fork validation Codegen job passed; the initial lint job reported repeated test literals (goconst), addressed in the follow-up test-only commit. Remaining CI and the benchmark are pending. This upstream draft is for CI and review; it does not claim an observed memory reduction. A corresponding issue is pending because issue creation through the current integration returned HTTP 403.
+The original fork validation Codegen job passed; the initial lint job reported repeated test literals (goconst), addressed in the follow-up test-only commit. The first unit run passed both ConfigMap request-selector tests and the STAN/JetStream management-label tests, but the Service test fixture was missing the ConfigMap REST mapping. The fixture now registers both types. Revalidation and the benchmark are pending. This upstream draft is for CI and review; it does not claim an observed memory reduction. A corresponding issue is pending because issue creation through the current integration returned HTTP 403.
 
 Checklist:
 
