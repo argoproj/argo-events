@@ -27,6 +27,12 @@ const (
 	testName      = "test-name"
 )
 
+const (
+	testConfigMapCustomLabel    = "custom"
+	testConfigMapPreservedValue = "preserved"
+	testConfigMapForeignValue   = "foreign"
+)
+
 var (
 	testLabels = map[string]string{"controller": "test-controller"}
 
@@ -319,7 +325,7 @@ func TestNATSConfigMapManagementLabelsRestored(t *testing.T) {
 	key := client.ObjectKeyFromObject(cm)
 	// Drift can remove a managed ConfigMap from both the watch and a
 	// label-selected List. Recovery must use its name and verify ownership.
-	cm.Labels = map[string]string{"custom": "preserved"}
+	cm.Labels = map[string]string{testConfigMapCustomLabel: testConfigMapPreservedValue}
 	require.NoError(t, cl.Update(ctx, cm))
 	_, err = i.createConfigMap(ctx)
 	require.NoError(t, err)
@@ -329,15 +335,15 @@ func TestNATSConfigMapManagementLabelsRestored(t *testing.T) {
 	for label, value := range getLabels(bus) {
 		assert.Equal(t, value, actual.Labels[label])
 	}
-	assert.Equal(t, "preserved", actual.Labels["custom"])
+	assert.Equal(t, testConfigMapPreservedValue, actual.Labels[testConfigMapCustomLabel])
 	assert.Equal(t, cm.Data, actual.Data)
 
 	// Do not adopt an existing ConfigMap controlled by another object.
 	actual.OwnerReferences[0].UID = "different-bus-uid"
-	actual.Labels = map[string]string{"custom": "foreign"}
+	actual.Labels = map[string]string{testConfigMapCustomLabel: testConfigMapForeignValue}
 	require.NoError(t, cl.Update(ctx, actual))
 	_, err = i.createConfigMap(ctx)
 	require.Error(t, err)
 	require.NoError(t, cl.Get(ctx, key, actual))
-	assert.Equal(t, map[string]string{"custom": "foreign"}, actual.Labels)
+	assert.Equal(t, map[string]string{testConfigMapCustomLabel: testConfigMapForeignValue}, actual.Labels)
 }
