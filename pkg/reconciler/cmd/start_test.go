@@ -49,6 +49,11 @@ func TestDurationFromEnv(t *testing.T) {
 }
 
 func TestControllerCacheListWatch(t *testing.T) {
+	const (
+		configMapKind = "ConfigMap"
+		serviceKind   = "Service"
+	)
+
 	for _, tc := range []struct {
 		name         string
 		opts         ArgoEventsControllerOpts
@@ -60,7 +65,7 @@ func TestControllerCacheListWatch(t *testing.T) {
 		{
 			name:         "cluster scoped ConfigMaps",
 			object:       &corev1.ConfigMap{},
-			kind:         "ConfigMap",
+			kind:         configMapKind,
 			path:         "/api/v1/configmaps",
 			wantSelector: "controller=" + eventbus.ControllerName,
 		},
@@ -68,21 +73,21 @@ func TestControllerCacheListWatch(t *testing.T) {
 			name:         "namespaced ConfigMaps",
 			opts:         ArgoEventsControllerOpts{Namespaced: true, ManagedNamespace: "argo-events"},
 			object:       &corev1.ConfigMap{},
-			kind:         "ConfigMap",
+			kind:         configMapKind,
 			path:         "/api/v1/namespaces/argo-events/configmaps",
 			wantSelector: "controller=" + eventbus.ControllerName,
 		},
 		{
 			name:   "cluster scoped Services unchanged",
 			object: &corev1.Service{},
-			kind:   "Service",
+			kind:   serviceKind,
 			path:   "/api/v1/services",
 		},
 		{
 			name:   "namespaced Services unchanged",
 			opts:   ArgoEventsControllerOpts{Namespaced: true, ManagedNamespace: "argo-events"},
 			object: &corev1.Service{},
-			kind:   "Service",
+			kind:   serviceKind,
 			path:   "/api/v1/namespaces/argo-events/services",
 		},
 	} {
@@ -93,8 +98,8 @@ func TestControllerCacheListWatch(t *testing.T) {
 			scheme := runtime.NewScheme()
 			require.NoError(t, corev1.AddToScheme(scheme))
 			mapper := meta.NewDefaultRESTMapper([]schema.GroupVersion{corev1.SchemeGroupVersion})
-			mapper.Add(corev1.SchemeGroupVersion.WithKind("ConfigMap"), meta.RESTScopeNamespace)
-			mapper.Add(corev1.SchemeGroupVersion.WithKind("Service"), meta.RESTScopeNamespace)
+			mapper.Add(corev1.SchemeGroupVersion.WithKind(configMapKind), meta.RESTScopeNamespace)
+			mapper.Add(corev1.SchemeGroupVersion.WithKind(serviceKind), meta.RESTScopeNamespace)
 
 			// Exercise controller-runtime's real ListWatch against an HTTP
 			// endpoint, not just the cache options or an in-memory fake client.
