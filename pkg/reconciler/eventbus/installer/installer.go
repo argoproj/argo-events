@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"go.uber.org/zap"
+	corev1 "k8s.io/api/core/v1"
 	"k8s.io/client-go/kubernetes"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
@@ -60,6 +61,23 @@ func getLabels(bus *aev1.EventBus) map[string]string {
 		"eventbus-name":     bus.Name,
 		aev1.LabelOwnerName: bus.Name,
 	}
+}
+
+// restoreConfigMapLabels restores reserved management labels while preserving
+// other labels. Callers must establish that the ConfigMap belongs to the EventBus.
+func restoreConfigMapLabels(cm *corev1.ConfigMap, desired map[string]string) bool {
+	changed := false
+	for key, value := range desired {
+		if cm.Labels[key] == value {
+			continue
+		}
+		if cm.Labels == nil {
+			cm.Labels = make(map[string]string)
+		}
+		cm.Labels[key] = value
+		changed = true
+	}
+	return changed
 }
 
 // Uninstall function will be run before the EventBus object is deleted,

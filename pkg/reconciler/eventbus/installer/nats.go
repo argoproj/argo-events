@@ -210,11 +210,17 @@ func (i *natsInstaller) createConfigMap(ctx context.Context) (*corev1.ConfigMap,
 		return nil, err
 	}
 	if cm != nil {
+		// Restore management labels even when the configuration has not changed,
+		// so the ConfigMap remains visible to the filtered informer.
+		changed := restoreConfigMapLabels(cm, i.labels)
 		// TODO: Potential issue about comparing hash
 		if cm.Annotations != nil && cm.Annotations[v1alpha1.AnnotationResourceSpecHash] != expectedCm.Annotations[v1alpha1.AnnotationResourceSpecHash] {
 			cm.Data = expectedCm.Data
 			cm.SetLabels(expectedCm.Labels)
 			cm.Annotations[v1alpha1.AnnotationResourceSpecHash] = expectedCm.Annotations[v1alpha1.AnnotationResourceSpecHash]
+			changed = true
+		}
+		if changed {
 			err := i.client.Update(ctx, cm)
 			if err != nil {
 				i.eventBus.Status.MarkDeployFailed("UpdateConfigMapFailed", "Failed to update existing configmap")
@@ -860,7 +866,17 @@ func (i *natsInstaller) getConfigMap(ctx context.Context) (*corev1.ConfigMap, er
 			return &cm, nil
 		}
 	}
-	return nil, apierrors.NewNotFound(schema.GroupResource{}, "")
+	// If management labels were removed, the selected list will not find
+	// the ConfigMap. Look up its deterministic name without adopting an
+	// unrelated object with the same name.
+	cm := &corev1.ConfigMap{}
+	if err := i.client.Get(ctx, client.ObjectKey{Namespace: i.eventBus.Namespace, Name: generateConfigMapName(i.eventBus)}, cm); err != nil {
+		return nil, err
+	}
+	if !metav1.IsControlledBy(cm, i.eventBus) {
+		return nil, apierrors.NewNotFound(schema.GroupResource{Resource: "configmaps"}, cm.Name)
+	}
+	return cm, nil
 }
 
 // get server auth secret
