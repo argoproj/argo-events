@@ -141,6 +141,10 @@ func validateTriggerTemplate(template *v1alpha1.TriggerTemplate) error {
 		template.OpenWhisk != nil,
 		template.CustomTrigger != nil,
 		template.Email != nil,
+		template.Log != nil,
+		template.AzureEventHubs != nil,
+		template.Pulsar != nil,
+		template.AzureServiceBus != nil,
 	}
 	triggerTypeCount := 0
 	for _, set := range triggerTypes {
