@@ -122,3 +122,24 @@ func TestConvert2WaitBackoff(t *testing.T) {
 		Steps:    2,
 	}, *waitBackoff)
 }
+
+func TestConvert2WaitBackoffRejectsNegativeValues(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		duration string
+		factor   string
+		jitter   string
+	}{
+		{name: "duration", duration: "-1s", factor: "1.0", jitter: "1"},
+		{name: "factor", duration: "1s", factor: "-1.0", jitter: "1"},
+		{name: "jitter", duration: "1s", factor: "1.0", jitter: "-1"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			factor := aev1.NewAmount(tc.factor)
+			jitter := aev1.NewAmount(tc.jitter)
+			duration := aev1.FromString(tc.duration)
+			_, err := Convert2WaitBackoff(&aev1.Backoff{Duration: &duration, Factor: &factor, Jitter: &jitter, Steps: 2})
+			assert.Error(t, err)
+		})
+	}
+}
