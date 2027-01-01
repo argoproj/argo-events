@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"go.uber.org/zap/zaptest"
 	appv1 "k8s.io/api/apps/v1"
 	corev1 "k8s.io/api/core/v1"
@@ -24,6 +25,12 @@ import (
 const (
 	testNamespace = "test-ns"
 	testName      = "test-name"
+)
+
+const (
+	testConfigMapCustomLabel    = "custom"
+	testConfigMapPreservedValue = "preserved"
+	testConfigMapForeignValue   = "foreign"
 )
 
 var (
@@ -298,4 +305,45 @@ func TestBuildConfigMap(t *testing.T) {
 			}
 		}
 	})
+}
+
+func TestNATSConfigMapManagementLabelsRestored(t *testing.T) {
+	ctx := context.Background()
+	bus := testNatsEventBus.DeepCopy()
+	bus.UID = "test-bus-uid"
+	cl := fake.NewClientBuilder().Build()
+	i := &natsInstaller{
+		client:   cl,
+		eventBus: bus,
+		config:   fakeConfig,
+		labels:   getLabels(bus),
+		logger:   zaptest.NewLogger(t).Sugar(),
+	}
+
+	cm, err := i.createConfigMap(ctx)
+	require.NoError(t, err)
+	key := client.ObjectKeyFromObject(cm)
+	// Drift can remove a managed ConfigMap from both the watch and a
+	// label-selected List. Recovery must use its name and verify ownership.
+	cm.Labels = map[string]string{testConfigMapCustomLabel: testConfigMapPreservedValue}
+	require.NoError(t, cl.Update(ctx, cm))
+	_, err = i.createConfigMap(ctx)
+	require.NoError(t, err)
+
+	actual := &corev1.ConfigMap{}
+	require.NoError(t, cl.Get(ctx, key, actual))
+	for label, value := range getLabels(bus) {
+		assert.Equal(t, value, actual.Labels[label])
+	}
+	assert.Equal(t, testConfigMapPreservedValue, actual.Labels[testConfigMapCustomLabel])
+	assert.Equal(t, cm.Data, actual.Data)
+
+	// Do not adopt an existing ConfigMap controlled by another object.
+	actual.OwnerReferences[0].UID = "different-bus-uid"
+	actual.Labels = map[string]string{testConfigMapCustomLabel: testConfigMapForeignValue}
+	require.NoError(t, cl.Update(ctx, actual))
+	_, err = i.createConfigMap(ctx)
+	require.Error(t, err)
+	require.NoError(t, cl.Get(ctx, key, actual))
+	assert.Equal(t, map[string]string{testConfigMapCustomLabel: testConfigMapForeignValue}, actual.Labels)
 }

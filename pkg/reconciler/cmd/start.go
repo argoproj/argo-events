@@ -8,9 +8,11 @@ import (
 	"go.uber.org/zap"
 	appv1 "k8s.io/api/apps/v1"
 	corev1 "k8s.io/api/core/v1"
+	"k8s.io/apimachinery/pkg/labels"
 	"k8s.io/client-go/kubernetes"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/cache"
+	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/controller"
 	"sigs.k8s.io/controller-runtime/pkg/handler"
 	"sigs.k8s.io/controller-runtime/pkg/healthz"
@@ -62,13 +64,14 @@ func Start(eventsOpts ArgoEventsControllerOpts) {
 			BindAddress: fmt.Sprintf(":%d", eventsOpts.MetricsPort),
 		},
 		HealthProbeBindAddress: fmt.Sprintf(":%d", eventsOpts.HealthPort),
-	}
-	if eventsOpts.Namespaced {
-		opts.Cache = cache.Options{
-			DefaultNamespaces: map[string]cache.Config{
-				eventsOpts.ManagedNamespace: {},
+		Cache:                  controllerCacheOptions(eventsOpts),
+		Client: client.Options{
+			Cache: &client.CacheOptions{
+				// Keep explicit ConfigMap reads live. An existing object outside
+				// the filtered watch must not be mistaken for a missing object.
+				DisableFor: []client.Object{&corev1.ConfigMap{}},
 			},
-		}
+		},
 	}
 	if eventsOpts.LeaderElection {
 		opts.LeaderElection = true
@@ -228,6 +231,25 @@ func Start(eventsOpts ArgoEventsControllerOpts) {
 	if err := mgr.Start(signals.SetupSignalHandler()); err != nil {
 		logger.Fatalw("Unable to start controller manager", zap.Error(err))
 	}
+}
+
+// controllerCacheOptions restricts ConfigMap List/Watch requests at the API
+// server to EventBus-managed ConfigMaps. Other resource types use the existing
+// cache scope, and namespaced mode still restricts the watched namespace.
+func controllerCacheOptions(eventsOpts ArgoEventsControllerOpts) cache.Options {
+	opts := cache.Options{
+		ByObject: map[client.Object]cache.ByObject{
+			&corev1.ConfigMap{}: {
+				Label: labels.SelectorFromSet(labels.Set{"controller": eventbus.ControllerName}),
+			},
+		},
+	}
+	if eventsOpts.Namespaced {
+		opts.DefaultNamespaces = map[string]cache.Config{
+			eventsOpts.ManagedNamespace: {},
+		}
+	}
+	return opts
 }
 
 // durationFromEnv returns the duration set in the given environment variable,
