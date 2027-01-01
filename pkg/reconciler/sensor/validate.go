@@ -130,6 +130,27 @@ func validateTriggerTemplate(template *v1alpha1.TriggerTemplate) error {
 			}
 		}
 	}
+	triggerTypes := []bool{
+		template.K8s != nil,
+		template.ArgoWorkflow != nil,
+		template.HTTP != nil,
+		template.AWSLambda != nil,
+		template.Kafka != nil,
+		template.NATS != nil,
+		template.Slack != nil,
+		template.OpenWhisk != nil,
+		template.CustomTrigger != nil,
+		template.Email != nil,
+	}
+	triggerTypeCount := 0
+	for _, set := range triggerTypes {
+		if set {
+			triggerTypeCount++
+		}
+	}
+	if triggerTypeCount != 1 {
+		return fmt.Errorf("trigger template %s must specify exactly one trigger type, got %d", template.Name, triggerTypeCount)
+	}
 	if template.K8s != nil {
 		if err := validateK8STrigger(template.K8s); err != nil {
 			return fmt.Errorf("trigger for template %s is invalid, %w", template.Name, err)
