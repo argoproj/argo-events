@@ -17,13 +17,17 @@ package bitbucket
 
 import (
 	"context"
+	"crypto/hmac"
 	"crypto/rand"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"math/big"
 	"net/http"
+	"strings"
 	"time"
 
 	bitbucketv2 "github.com/ktrysmt/go-bitbucket"
@@ -85,6 +89,16 @@ func (router *Router) HandleRoute(writer http.ResponseWriter, request *http.Requ
 		return
 	}
 
+	if router.hookSecret != "" {
+		// A webhook secret is configured: verify the X-Hub-Signature
+		// header (sha256 HMAC of the raw body) before dispatching.
+		if err := verifyBitbucketSignature(router.hookSecret, request.Header.Get("X-Hub-Signature"), body); err != nil {
+			logger.Desugar().Error("failed to verify bitbucket signature", zap.Error(err))
+			sharedutil.SendErrorResponse(writer, "failed to verify bitbucket signature")
+			return
+		}
+	}
+
 	event := &events.BitbucketEventData{
 		Headers:  request.Header,
 		Body:     (*json.RawMessage)(&body),
@@ -99,6 +113,27 @@ func (router *Router) HandleRoute(writer http.ResponseWriter, request *http.Requ
 	}
 
 	webhook.DispatchEvent(route, eventBody, logger, writer)
+}
+
+// verifyBitbucketSignature verifies the X-Hub-Signature header of a
+// Bitbucket Cloud webhook: "sha256=" followed by the hex HMAC-SHA256 of
+// the raw body keyed with the webhook secret. The comparison is
+// constant-time and malformed headers are rejected, never sliced blindly.
+func verifyBitbucketSignature(hookSecret, signatureHeader string, body []byte) error {
+	if len(signatureHeader) == 0 {
+		return fmt.Errorf("missing signature header")
+	}
+	const prefix = "sha256="
+	if !strings.HasPrefix(signatureHeader, prefix) {
+		return fmt.Errorf("signature header does not use sha256")
+	}
+	mac := hmac.New(sha256.New, []byte(hookSecret))
+	_, _ = mac.Write(body)
+	expectedMAC := hex.EncodeToString(mac.Sum(nil))
+	if !hmac.Equal([]byte(signatureHeader[len(prefix):]), []byte(expectedMAC)) {
+		return fmt.Errorf("hmac verification failed")
+	}
+	return nil
 }
 
 // PostActivate performs operations once the route is activated and ready to consume requests
@@ -150,6 +185,14 @@ func (el *EventListener) StartListening(ctx context.Context, dispatch func([]byt
 		route:                route,
 		bitbucketEventSource: bitbucketEventSource,
 		hookIDs:              make(map[string]string),
+	}
+
+	if bitbucketEventSource.WebhookSecret != nil {
+		hookSecret, err := sharedutil.GetSecretFromVolume(bitbucketEventSource.WebhookSecret)
+		if err != nil {
+			return fmt.Errorf("failed to get bitbucket webhook secret, %w", err)
+		}
+		router.hookSecret = hookSecret
 	}
 
 	if !bitbucketEventSource.ShouldCreateWebhooks() {
@@ -256,6 +299,7 @@ func (router *Router) createWebhook(repo aev1.BitbucketRepository, formattedWebh
 		Description: "webhook managed by Argo-Events",
 		Active:      true,
 		Events:      router.bitbucketEventSource.Events,
+		Secret:      router.hookSecret,
 	}
 
 	return router.client.Repositories.Webhooks.Create(opt)

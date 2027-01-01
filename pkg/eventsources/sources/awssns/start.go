@@ -138,8 +138,23 @@ func (router *Router) HandleRoute(writer http.ResponseWriter, request *http.Requ
 		return
 	}
 
-	// SNS Signature Verification
-	if router.eventSource.ValidateSignature {
+	// Bind the notification to the configured topic. AWS guidance is to
+	// reject a notification whose TopicArn is not the subscribed topic;
+	// this binding applies regardless of signature-verification settings.
+	if router.eventSource.TopicArn != "" && notification.TopicArn != router.eventSource.TopicArn {
+		err := fmt.Errorf("notification topic arn %q does not match the configured topic arn", notification.TopicArn)
+		logger.Errorw("failed to verify sns message", zap.Error(err))
+		sharedutil.SendErrorResponse(writer, err.Error())
+		route.Metrics.EventProcessingFailed(route.EventSourceName, route.EventName)
+		return
+	}
+
+	// SNS Signature Verification. Verification is on by default: SNS signs
+	// every notification and verification needs no operator secret, so the
+	// only way to receive unsigned traffic is the explicit unsafe opt-out
+	// (UnsafeSkipSignatureVerification), e.g. for local SNS emulators.
+	// The legacy ValidateSignature field no longer gates verification.
+	if !router.eventSource.UnsafeSkipSignatureVerification {
 		err = notification.verify()
 		if err != nil {
 			logger.Errorw("failed to verify sns message", zap.Error(err))
@@ -338,12 +353,30 @@ func (m *httpNotification) verify() error {
 		return fmt.Errorf("failed to parse signing cert, %w", err)
 	}
 
-	err = cert.CheckSignature(x509.SHA1WithRSA, m.sigSerialized(), msgSig)
+	sigAlg, err := signatureAlgorithm(m.SignatureVersion)
+	if err != nil {
+		return err
+	}
+
+	err = cert.CheckSignature(sigAlg, m.sigSerialized(), msgSig)
 	if err != nil {
 		return fmt.Errorf("message signature check error, %w", err)
 	}
 
 	return nil
+}
+
+// signatureAlgorithm maps an SNS SignatureVersion to the signature
+// algorithm AWS uses for it: "1" is SHA1WithRSA, "2" is SHA256WithRSA.
+func signatureAlgorithm(signatureVersion string) (x509.SignatureAlgorithm, error) {
+	switch signatureVersion {
+	case "1":
+		return x509.SHA1WithRSA, nil
+	case "2":
+		return x509.SHA256WithRSA, nil
+	default:
+		return x509.UnknownSignatureAlgorithm, fmt.Errorf("unsupported signature version %q", signatureVersion)
+	}
 }
 
 func (m *httpNotification) sigSerialized() []byte {

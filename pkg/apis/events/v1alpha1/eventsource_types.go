@@ -613,7 +613,9 @@ type SNSEventSource struct {
 	// Metadata holds the user defined metadata which will passed along the event payload.
 	// +optional
 	Metadata map[string]string `json:"metadata,omitempty" protobuf:"bytes,7,rep,name=metadata"`
-	// ValidateSignature is boolean that can be set to true for SNS signature verification
+	// ValidateSignature is boolean that can be set to true for SNS signature verification.
+	// Deprecated: SNS signature verification is now enabled by default and this field
+	// no longer gates it. Use UnsafeSkipSignatureVerification to explicitly opt out.
 	// +optional
 	ValidateSignature bool `json:"validateSignature,omitempty" protobuf:"varint,8,opt,name=validateSignature"`
 	// Filter
@@ -626,6 +628,12 @@ type SNSEventSource struct {
 	// used to assume RoleARN and to exchange a web identity token for credentials
 	// +optional
 	STSEndpoint string `json:"stsEndpoint,omitempty" protobuf:"bytes,11,opt,name=stsEndpoint"`
+	// UnsafeSkipSignatureVerification explicitly opts out of SNS signature verification.
+	// Verification is enabled by default because SNS signs every notification and
+	// verification requires no operator secret; set this only for local SNS emulators
+	// or other unsigned test endpoints. Notifications are still bound to TopicArn.
+	// +optional
+	UnsafeSkipSignatureVerification bool `json:"unsafeSkipSignatureVerification,omitempty" protobuf:"varint,12,opt,name=unsafeSkipSignatureVerification"`
 }
 
 // SQSEventSource refers to event-source for AWS SQS related events
@@ -955,6 +963,11 @@ type BitbucketEventSource struct {
 	// Filter
 	// +optional
 	Filter *EventSourceFilter `json:"filter,omitempty" protobuf:"bytes,10,opt,name=filter"`
+	// WebhookSecret is reference to K8s secret which holds the bitbucket webhook secret (for HMAC validation).
+	// When set, the X-Hub-Signature header (sha256 HMAC of the raw body) is verified
+	// before the event is dispatched, and the secret is set on webhooks this source creates.
+	// +optional
+	WebhookSecret *corev1.SecretKeySelector `json:"webhookSecret,omitempty" protobuf:"bytes,11,opt,name=webhookSecret"`
 }
 
 func (b BitbucketEventSource) HasBitbucketBasicAuth() bool {
@@ -1319,6 +1332,13 @@ type StripeEventSource struct {
 	// Metadata holds the user defined metadata which will passed along the event payload.
 	// +optional
 	Metadata map[string]string `json:"metadata,omitempty" protobuf:"bytes,5,rep,name=metadata"`
+	// SigningSecret refers to K8s secret that holds the Stripe webhook signing secret.
+	// When set, the Stripe-Signature header is verified against the raw body before
+	// the event is unmarshalled and dispatched. When CreateWebhook is enabled and
+	// Stripe returns a signing secret for the created endpoint, it is retained for
+	// verification if no SigningSecret is configured.
+	// +optional
+	SigningSecret *corev1.SecretKeySelector `json:"signingSecret,omitempty" protobuf:"bytes,6,opt,name=signingSecret"`
 }
 
 // EmitterEventSource describes the event source for emitter

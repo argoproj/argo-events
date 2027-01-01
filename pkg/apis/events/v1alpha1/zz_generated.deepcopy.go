@@ -662,6 +662,11 @@ func (in *BitbucketEventSource) DeepCopyInto(out *BitbucketEventSource) {
 		*out = new(EventSourceFilter)
 		**out = **in
 	}
+	if in.WebhookSecret != nil {
+		in, out := &in.WebhookSecret, &out.WebhookSecret
+		*out = new(v1.SecretKeySelector)
+		(*in).DeepCopyInto(*out)
+	}
 	return
 }
 
@@ -4220,6 +4225,11 @@ func (in *StripeEventSource) DeepCopyInto(out *StripeEventSource) {
 	}
 	if in.APIKey != nil {
 		in, out := &in.APIKey, &out.APIKey
+		*out = new(v1.SecretKeySelector)
+		(*in).DeepCopyInto(*out)
+	}
+	if in.SigningSecret != nil {
+		in, out := &in.SigningSecret, &out.SigningSecret
 		*out = new(v1.SecretKeySelector)
 		(*in).DeepCopyInto(*out)
 	}

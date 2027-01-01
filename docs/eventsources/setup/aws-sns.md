@@ -52,6 +52,8 @@ The structure of an event dispatched by the event-source over eventbus looks lik
 
         kubectl apply -n argo-events -f https://raw.githubusercontent.com/argoproj/argo-events/stable/examples/event-sources/aws-sns.yaml
 
+1. Signature verification is on by default: the event-source verifies the SNS signature on every notification (SHA1 for SignatureVersion 1, SHA256 for version 2) and rejects notifications whose `TopicArn` is not the configured topic. Only for a local SNS emulator or another unsigned test endpoint, explicitly set `unsafeSkipSignatureVerification: true` on the event source to opt out.
+
 1. Go to SNS settings on AWS and verify the webhook is registered. You can also check it by inspecting the event-source pod logs.
 
 1. Create the sensor by running the following command.
