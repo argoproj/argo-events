@@ -81,6 +81,18 @@ func TestValidDependencies(t *testing.T) {
 		assert.Nil(t, err)
 	})
 
+	t.Run("test duplicate dependency names", func(t *testing.T) {
+		sObj := sensorObj.DeepCopy()
+		sObj.Spec.Dependencies = append(sObj.Spec.Dependencies, v1alpha1.EventDependency{
+			Name:            "fake-dep",
+			EventSourceName: testFakeSource,
+			EventName:       testFakeOne,
+		})
+		err := ValidateSensor(sObj, jetstreamBus)
+		assert.NotNil(t, err)
+		assert.Equal(t, true, strings.Contains(err.Error(), "duplicate dependency name"))
+	})
+
 	t.Run("test empty event source name", func(t *testing.T) {
 		sObj := sensorObj.DeepCopy()
 		sObj.Spec.Dependencies = append(sObj.Spec.Dependencies, v1alpha1.EventDependency{
