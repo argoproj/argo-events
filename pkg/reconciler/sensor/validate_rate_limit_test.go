@@ -29,7 +29,7 @@ func TestValidateTriggerRateLimit(t *testing.T) {
 	}{
 		{name: "zero requests", rateLimit: &v1alpha1.RateLimit{RequestsPerUnit: 0, Unit: v1alpha1.Second}},
 		{name: "negative requests", rateLimit: &v1alpha1.RateLimit{RequestsPerUnit: -1, Unit: v1alpha1.Minute}},
-		{name: "unknown unit", rateLimit: &v1alpha1.RateLimit{RequestsPerUnit: 10, Unit: v1alpha1.RateLimitUnit("Day")}},
+		{name: "unknown unit", rateLimit: &v1alpha1.RateLimit{RequestsPerUnit: 10, Unit: v1alpha1.RateLimiteUnit("Day")}},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
