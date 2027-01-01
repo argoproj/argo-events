@@ -123,7 +123,6 @@ func TestConvert2WaitBackoff(t *testing.T) {
 	}, *waitBackoff)
 }
 
-
 func TestConvert2WaitBackoffRejectsNegativeValues(t *testing.T) {
 	for _, tc := range []struct {
 		name     string
