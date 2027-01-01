@@ -6397,6 +6397,18 @@ func (m *KafkaBus) MarshalToSizedBuffer(dAtA []byte) (int, error) {
 	_ = i
 	var l int
 	_ = l
+	if m.URLSecret != nil {
+		{
+			size, err := m.URLSecret.MarshalToSizedBuffer(dAtA[:i])
+			if err != nil {
+				return 0, err
+			}
+			i -= size
+			i = encodeVarintGenerated(dAtA, i, uint64(size))
+		}
+		i--
+		dAtA[i] = 0x42
+	}
 	i -= len(m.Partitioner)
 	copy(dAtA[i:], m.Partitioner)
 	i = encodeVarintGenerated(dAtA, i, uint64(len(m.Partitioner)))
@@ -13849,6 +13861,10 @@ func (m *KafkaBus) Size() (n int) {
 	}
 	l = len(m.Partitioner)
 	n += 1 + l + sovGenerated(uint64(l))
+	if m.URLSecret != nil {
+		l = m.URLSecret.Size()
+		n += 1 + l + sovGenerated(uint64(l))
+	}
 	return n
 }
 
@@ -17389,6 +17405,7 @@ func (this *KafkaBus) String() string {
 		`SASL:` + strings.Replace(this.SASL.String(), "SASLConfig", "SASLConfig", 1) + `,`,
 		`ConsumerGroup:` + strings.Replace(this.ConsumerGroup.String(), "KafkaConsumerGroup", "KafkaConsumerGroup", 1) + `,`,
 		`Partitioner:` + fmt.Sprintf("%v", this.Partitioner) + `,`,
+		`URLSecret:` + strings.Replace(fmt.Sprintf("%v", this.URLSecret), "SecretKeySelector", "v1.SecretKeySelector", 1) + `,`,
 		`}`,
 	}, "")
 	return s
@@ -40015,6 +40032,42 @@ func (m *KafkaBus) Unmarshal(dAtA []byte) error {
 				return io.ErrUnexpectedEOF
 			}
 			m.Partitioner = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 8:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field URLSecret", wireType)
+			}
+			var msglen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowGenerated
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				msglen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if msglen < 0 {
+				return ErrInvalidLengthGenerated
+			}
+			postIndex := iNdEx + msglen
+			if postIndex < 0 {
+				return ErrInvalidLengthGenerated
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			if m.URLSecret == nil {
+				m.URLSecret = &v1.SecretKeySelector{}
+			}
+			if err := m.URLSecret.Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
 			iNdEx = postIndex
 		default:
 			iNdEx = preIndex
