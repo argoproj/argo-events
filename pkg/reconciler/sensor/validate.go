@@ -83,6 +83,16 @@ func validateTrigger(trigger v1alpha1.Trigger) error {
 	if err := validateTriggerTemplateParameters(&trigger); err != nil {
 		return err
 	}
+	if trigger.RateLimit != nil {
+		if trigger.RateLimit.RequestsPerUnit <= 0 {
+			return fmt.Errorf("trigger %q rateLimit requestsPerUnit must be greater than 0", trigger.Template.Name)
+		}
+		switch trigger.RateLimit.Unit {
+		case v1alpha1.Second, v1alpha1.Minute, v1alpha1.Hour:
+		default:
+			return fmt.Errorf("trigger %q rateLimit unit %q is invalid, must be Second, Minute or Hour", trigger.Template.Name, trigger.RateLimit.Unit)
+		}
+	}
 	if err := validateDlqTrigger(&trigger); err != nil {
 		return err
 	}
