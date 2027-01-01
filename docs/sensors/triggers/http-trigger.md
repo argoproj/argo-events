@@ -1,6 +1,6 @@
 # HTTP Trigger
 
-Argo Events offers HTTP trigger which can easily invoke serverless functions like OpenFaaS, Kubeless, Knative, Nuclio and make REST API calls.
+Argo Events offers HTTP trigger which can easily invoke serverless functions like OpenFaaS, Knative, Nuclio and make REST API calls.
 
 <br/>
 <br/>
@@ -75,7 +75,7 @@ We will set up a basic go http server and connect it with the Minio events.
 8.  The sensor has triggered a http request to the http server. Take a look at the logs.
 
         server is listening on 8090
-        {"type":"minio","bucket":"input"}
+        {"bucket":"input","type":"minio"}
 
 9.  Great!!!
 
@@ -97,15 +97,15 @@ Let's examine an HTTP trigger,
                 dependencyName: test-dep
                 contextKey: type
               dest: type
-          method: POST  // GET, DELETE, POST, PUT, HEAD, etc.
+          method: POST # GET, DELETE, PATCH, POST or PUT
 
 The `payload` contains the list of `src` which refers to the source event and `dest` which refers to destination key within result request payload.
 
 The `payload` declared above will generate a request payload like below,
 
         {
+          "bucket": "bucket name from event data",
           "type": "type of event from event's context"
-          "bucket": "bucket name from event data"
         }
 
 The above payload will be passed in the HTTP request. You can add however many number of `src` and `dest` under `payload`.
@@ -127,26 +127,29 @@ Trigger policy helps you determine the status of the HTTP request and decide whe
 To determine whether the HTTP request was successful or not, the HTTP trigger provides a `Status` policy.
 The `Status` holds a list of response statuses that are considered valid.
 
-        http:
-          url: http://http-server.argo-events.svc:8090/hello
-          payload:
-            - src:
-                dependencyName: test-dep
-                dataKey: notification.0s3.bucket.name
-              dest: bucket
-            - src:
-                dependencyName: test-dep
-                contextKey: type
-              dest: type
-          method: POST  // GET, DELETE, POST, PUT, HEAD, etc.
-      retryStrategy:
-        steps: 3
-        duration: 3s
-      policy:
-        status:
-          allow:
-            - 200
-            - 201
+        triggers:
+          - template:
+              name: http-trigger
+              http:
+                url: http://http-server.argo-events.svc:8090/hello
+                payload:
+                  - src:
+                      dependencyName: test-dep
+                      dataKey: notification.0.s3.bucket.name
+                    dest: bucket
+                  - src:
+                      dependencyName: test-dep
+                      contextKey: type
+                    dest: type
+                method: POST
+            retryStrategy:
+              steps: 3
+              duration: 3s
+            policy:
+              status:
+                allow:
+                  - 200
+                  - 201
 
 The above HTTP trigger will be treated successful only if the HTTP request returns with either 200 or 201 status.
 
@@ -206,60 +209,6 @@ to invoke OpenFaaS function.
 
 8.  As soon as you publish the message, the sensor will invoke the OpenFaaS function `gohash`.
 
-## Kubeless
-
-Similar to REST API calls, you can easily invoke Kubeless functions using HTTP trigger.
-
-1.  If you don't have Kubeless installed, follow the [installation](https://kubeless.io/docs/quick-start/).
-
-2.  Lets create a basic function.
-
-        def hello(event, context):
-          print event
-          return event['data']
-
-3.  Make sure the function pod and service is created.
-
-4.  Now, we are going to invoke the Kubeless function when a message is placed on a NATS queue.
-
-5.  Let's set up the NATS event-source. Follow [instructions](https://argoproj.github.io/argo-events/eventsources/setup/nats/#setup) for details.
-    Do not create the NATS sensor, we are going to create it in next step.
-
-6.  Let's create NATS sensor with HTTP trigger.
-
-        apiVersion: argoproj.io/v1alpha1
-        kind: Sensor
-        metadata:
-          name: nats-sensor
-        spec:
-          dependencies:
-            - name: test-dep
-              eventSourceName: nats
-              eventName: example
-          triggers:
-            - template:
-                name: kubeless-trigger
-                http:
-                  serverURL: http://hello.kubeless.svc.cluster.local:8080
-                  payload:
-                    - src:
-                        dependencyName: test-dep
-                        dataKey: body.first_name
-                      dest: first_name
-                    - src:
-                        dependencyName: test-dep
-                        dataKey: body.last_name
-                      dest: last_name
-                  method: POST
-
-7.  Once event-source and sensor pod are up and running, dispatch a message on `foo` subject using nats client.
-
-        go run main.go -s localhost foo '{"first_name": "foo", "last_name": "bar"}'
-
-8.  It will invoke Kubeless function `hello`.
-
-        {'event-time': None, 'extensions': {'request': <LocalRequest: POST http://hello.kubeless.svc.cluster.local:8080/> }, 'event-type': None, 'event-namespace': None, 'data': '{"first_name":"foo","last_name":"bar"}', 'event-id': None}
-
 # Other serverless frameworks
 
-Similar to OpenFaaS and Kubeless invocation demonstrated above, you can easily trigger KNative, Nuclio, Fission functions using HTTP trigger.
+Similar to the OpenFaaS invocation demonstrated above, you can easily trigger Knative, Nuclio, Fission functions using HTTP trigger.
