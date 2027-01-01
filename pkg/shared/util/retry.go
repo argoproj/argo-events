@@ -75,7 +75,11 @@ func Convert2WaitBackoff(backoff *aev1.Backoff) (*wait.Backoff, error) {
 	} else {
 		result.Steps = int(DefaultBackoff.Steps)
 	}
-	if result.Duration < 0 || result.Factor < 0 || result.Jitter < 0 { return nil, fmt.Errorf("backoff duration, factor and jitter must not be negative") }; return &result, nil
+	if result.Duration < 0 || result.Factor < 0 || result.Jitter < 0 {
+		return nil, fmt.Errorf("backoff duration, factor and jitter must not be negative")
+	}
+
+	return &result, nil
 }
 
 func DoWithRetry(backoff *aev1.Backoff, f func() error) error {
