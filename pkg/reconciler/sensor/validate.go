@@ -509,10 +509,15 @@ func validateDependencies(eventDependencies []v1alpha1.EventDependency, b *v1alp
 	}
 
 	comboKeys := make(map[string]bool)
+	depNames := make(map[string]bool)
 	for _, dep := range eventDependencies {
 		if dep.Name == "" {
 			return fmt.Errorf("event dependency must define a name")
 		}
+		if _, existing := depNames[dep.Name]; existing {
+			return fmt.Errorf("duplicate dependency name: %s", dep.Name)
+		}
+		depNames[dep.Name] = true
 		if dep.EventSourceName == "" {
 			return fmt.Errorf("event dependency must define the EventSourceName")
 		}
