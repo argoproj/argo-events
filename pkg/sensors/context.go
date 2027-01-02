@@ -18,6 +18,7 @@ limitations under the License.
 
 import (
 	"net/http"
+	"sync"
 	"time"
 
 	eventhubs "github.com/Azure/azure-event-hubs-go/v3"
@@ -56,14 +57,15 @@ type SensorContext struct {
 	customTriggerClients sharedutil.StringKeyedMap[*grpc.ClientConn]
 	// http client to send slack messages.
 	slackHTTPClient *http.Client
-	// kafkaProducers holds references to the active kafka producers
+	// kafkaProducers holds the references to the active kafka producers
 	kafkaProducers sharedutil.StringKeyedMap[sarama.AsyncProducer]
 	// pulsarProducers holds references to the active pulsar producers
 	pulsarProducers sharedutil.StringKeyedMap[pulsar.Producer]
 	// natsConnections holds the references to the active nats connections.
 	natsConnections sharedutil.StringKeyedMap[*natslib.Conn]
-	// awsLambdaClients holds the references to active AWS Lambda clients.
+	// awsLambdaClients holds references to active AWS Lambda clients.
 	awsLambdaClients sharedutil.StringKeyedMap[*lambda.Lambda]
+
 	// openwhiskClients holds the references to active OpenWhisk clients.
 	openwhiskClients sharedutil.StringKeyedMap[*whisk.Client]
 	// azureEventHubsClients holds the references to active Azure Event Hub clients.
@@ -71,6 +73,14 @@ type SensorContext struct {
 	// azureServiceBusClients holds the references to active Azure Service Bus clients.
 	azureServiceBusClients sharedutil.StringKeyedMap[*servicebus.Sender]
 	metrics                *sensormetrics.Metrics
+
+	// errored is set to true when a trigger round fails while
+	// spec.errorOnFailedRound is set. Once set, no further triggers are
+	// processed, matching the documented behavior of the field.
+	errored bool
+
+	// mu guards errored, which is written from the event dispatch goroutines.
+	mu sync.Mutex
 }
 
 // NewSensorContext returns a new sensor execution context.
