@@ -376,6 +376,40 @@ func TestValidateEventDataFilter(t *testing.T) {
 	})
 }
 
+func TestValidateEventDataFilterComparatorByType(t *testing.T) {
+	for _, tc := range []struct {
+		filterType v1alpha1.JSONType
+		comparator v1alpha1.Comparator
+		valid      bool
+	}{
+		{v1alpha1.JSONTypeBool, v1alpha1.EmptyComparator, true},
+		{v1alpha1.JSONTypeBool, v1alpha1.EqualTo, true},
+		{v1alpha1.JSONTypeBool, v1alpha1.NotEqualTo, true},
+		{v1alpha1.JSONTypeBool, v1alpha1.GreaterThan, false},
+		{v1alpha1.JSONTypeBool, v1alpha1.LessThanOrEqualTo, false},
+		{v1alpha1.JSONTypeString, v1alpha1.EmptyComparator, true},
+		{v1alpha1.JSONTypeString, v1alpha1.EqualTo, true},
+		{v1alpha1.JSONTypeString, v1alpha1.NotEqualTo, true},
+		{v1alpha1.JSONTypeString, v1alpha1.GreaterThanOrEqualTo, false},
+		{v1alpha1.JSONTypeString, v1alpha1.LessThan, false},
+		{v1alpha1.JSONTypeNumber, v1alpha1.GreaterThan, true},
+	} {
+		t.Run(fmt.Sprintf("%s %s", tc.filterType, tc.comparator), func(t *testing.T) {
+			err := validateEventDataFilter(&v1alpha1.DataFilter{
+				Path:       testPathBodyValue,
+				Type:       tc.filterType,
+				Value:      []string{"true"},
+				Comparator: tc.comparator,
+			})
+			if tc.valid {
+				assert.NoError(t, err)
+			} else {
+				assert.Error(t, err)
+			}
+		})
+	}
+}
+
 func TestValidateEventCtxFilter(t *testing.T) {
 	t.Run("test all fields", func(t *testing.T) {
 		ctxFilter := &v1alpha1.EventContext{
