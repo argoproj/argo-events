@@ -79,7 +79,7 @@ require (
 	github.com/spf13/viper v1.21.0
 	github.com/stretchr/testify v1.12.1
 	github.com/stripe/stripe-go v70.15.0+incompatible
-	github.com/tidwall/gjson v1.22.2
+	github.com/tidwall/gjson v1.22.4
 	github.com/tidwall/sjson v1.2.13
 	github.com/xdg-go/scram v1.4.1
 	github.com/yuin/gopher-lua v1.1.2
